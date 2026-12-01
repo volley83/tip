@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <script src="/comite/session.js"></script>
+<script src="i18n.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TIP – Tournoi International Poussins / Poussines | Comité du Var de Volley-Ball</title>
@@ -26,6 +27,12 @@
   .logo-badge { background: var(--accent); color: var(--navy); font-family: 'Bebas Neue',sans-serif; font-size: 22px; letter-spacing: 1px; padding: 6px 14px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
   .header-title h1 { font-family: 'Bebas Neue',sans-serif; font-size: clamp(18px,4vw,28px); letter-spacing: 2px; color: #fff; line-height: 1; }
   .header-title p { font-size: 12px; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+  .lang-switch { margin-left: auto; display: flex; gap: 3px; flex-shrink: 0; }
+  .lang-switch button { background: transparent; border: 1px solid var(--border); color: var(--text-muted); font-size: 11px; font-weight: 700; letter-spacing: .5px; padding: 5px 7px; border-radius: 5px; cursor: pointer; line-height: 1; }
+  .lang-switch button:hover { color: #fff; border-color: var(--accent); }
+  .lang-switch button.active { background: var(--accent); border-color: var(--accent); color: #0b1530; }
+  .lang-switch + .admin-btn { margin-left: 10px; }
+  @media (max-width: 640px) { .header-inner { flex-wrap: wrap; row-gap: 8px; } .header-title { flex: 1 1 0; min-width: 0; } .lang-switch { order: 3; margin-left: 0; } .lang-switch button { padding: 6px 9px; } .lang-switch + .admin-btn { order: 4; margin-left: auto; } .header-title { flex-basis: calc(100% - 150px); } }
   .admin-btn { margin-left: auto; background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text-muted); font-size: 12px; padding: 7px 14px; border-radius: 6px; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
   .admin-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
   .admin-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
@@ -401,6 +408,7 @@
       <h1>Tournoi International Poussins / Poussines</h1>
       <p id="hdr-sub">Comité du Var de Volley-Ball</p>
     </div>
+    <div class="lang-switch" id="lang-switch" translate="no" aria-label="Langue / Language"></div>
     <button class="admin-btn" id="admin-toggle-btn" onclick="toggleAdminPanel()">⚙ Accès Comité</button>
   </div>
 </header>
@@ -408,21 +416,21 @@
 <nav class="main-nav">
   <div class="main-nav-inner" id="main-nav">
     <!-- Onglets de la période d'inscription -->
-    <button class="tab-btn" data-tab="presentation" data-mode="inscriptions" onclick="showTab('presentation',this)">🏐 Présentation</button>
+    <button class="tab-btn" data-i18n="n_pres" data-tab="presentation" data-mode="inscriptions" onclick="showTab('presentation',this)">🏐 Présentation</button>
     <button class="tab-btn" data-tab="inscription" data-mode="inscriptions" onclick="showTab('inscription',this)">📝 Inscriptions</button>
     <button class="tab-btn" data-tab="candidature" data-mode="inscriptions" onclick="showTab('candidature',this)">🤝 Candidature sélection</button>
     <!-- Onglets du tournoi -->
-    <button class="tab-btn" data-tab="accueil" data-mode="tournoi" onclick="showTab('accueil',this)">🏆 Accueil</button>
-    <button class="tab-btn masc" data-tab="t1-masc" data-mode="tournoi" onclick="showTab('t1-masc',this)">Tour 1 – Masculin</button>
-    <button class="tab-btn fem" data-tab="t1-fem" data-mode="tournoi" onclick="showTab('t1-fem',this)">Tour 1 – Féminin</button>
-    <button class="tab-btn masc" data-tab="t2-masc" data-mode="tournoi" onclick="showTab('t2-masc',this)">Tour 2 – Masculin</button>
-    <button class="tab-btn fem" data-tab="t2-fem" data-mode="tournoi" onclick="showTab('t2-fem',this)">Tour 2 – Féminin</button>
-    <button class="tab-btn masc" data-tab="finales-m" data-mode="tournoi" onclick="showTab('finales-m',this)">🏅 Phase Finale - Masculin</button>
-    <button class="tab-btn fem" data-tab="finales-f" data-mode="tournoi" onclick="showTab('finales-f',this)">🏅 Phase Finale - Féminin</button>
-    <button class="tab-btn" data-tab="classement" data-mode="tournoi" onclick="showTab('classement',this)">Classement Général</button>
-    <button class="tab-btn" data-tab="search" data-mode="tournoi" onclick="showTab('search',this)">🔍 Équipe</button>
+    <button class="tab-btn" data-i18n="n_home" data-tab="accueil" data-mode="tournoi" onclick="showTab('accueil',this)">🏆 Accueil</button>
+    <button class="tab-btn masc" data-i18n="n_t1m" data-tab="t1-masc" data-mode="tournoi" onclick="showTab('t1-masc',this)">Tour 1 – Masculin</button>
+    <button class="tab-btn fem" data-i18n="n_t1f" data-tab="t1-fem" data-mode="tournoi" onclick="showTab('t1-fem',this)">Tour 1 – Féminin</button>
+    <button class="tab-btn masc" data-i18n="n_t2m" data-tab="t2-masc" data-mode="tournoi" onclick="showTab('t2-masc',this)">Tour 2 – Masculin</button>
+    <button class="tab-btn fem" data-i18n="n_t2f" data-tab="t2-fem" data-mode="tournoi" onclick="showTab('t2-fem',this)">Tour 2 – Féminin</button>
+    <button class="tab-btn masc" data-i18n="n_fm" data-tab="finales-m" data-mode="tournoi" onclick="showTab('finales-m',this)">🏅 Phase Finale - Masculin</button>
+    <button class="tab-btn fem" data-i18n="n_ff" data-tab="finales-f" data-mode="tournoi" onclick="showTab('finales-f',this)">🏅 Phase Finale - Féminin</button>
+    <button class="tab-btn" data-i18n="n_cl" data-tab="classement" data-mode="tournoi" onclick="showTab('classement',this)">Classement Général</button>
+    <button class="tab-btn" data-i18n="n_search" data-tab="search" data-mode="tournoi" onclick="showTab('search',this)">🔍 Équipe</button>
     <!-- Toujours visible -->
-    <button class="tab-btn" data-tab="archives" data-mode="toujours" onclick="showTab('archives',this)">🏆 Palmarès</button>
+    <button class="tab-btn" data-i18n="n_arch" data-tab="archives" data-mode="toujours" onclick="showTab('archives',this)">🏆 Palmarès</button>
   </div>
 </nav>
 
@@ -573,30 +581,30 @@
         <h2>Tournoi International<br>Poussins / Poussines <span data-cfg="annee"></span></h2>
         <div class="pres-meta">
           <span>📅 <b data-cfg="dates"></b></span>
-          <span>📍 <b>Hyères (Var)</b> · Gymnases du Golf-Hôtel et de Costebelle</span>
-          <span>🏐 <b>40 équipes féminines</b> et <b>40 équipes masculines</b></span>
+          <span data-i18n="p_place">📍 <b>Hyères (Var)</b> · Gymnases du Golf-Hôtel et de Costebelle</span>
+          <span data-i18n="p_teams">🏐 <b>40 équipes féminines</b> et <b>40 équipes masculines</b></span>
         </div>
         <div class="pres-cta">
           <button class="btn-cta primary" id="cta-inscription" onclick="showTab('inscription')">📝 Inscrire mon club</button>
           <button class="btn-cta secondary" id="cta-candidature" onclick="showTab('candidature')">🤝 Candidature sélection</button>
-          <a class="btn-cta secondary" id="dossier-btn" href="#" target="_blank" rel="noopener" hidden>⬇ Dossier complet (PDF)</a>
+          <a class="btn-cta secondary" data-i18n="p_dossier" id="dossier-btn" href="#" target="_blank" rel="noopener" hidden>⬇ Dossier complet (PDF)</a>
         </div>
       </div>
     </section>
 
     <div class="pres-alert">
       <span style="font-size:20px">⏳</span>
-      <div><strong id="alert-title">Le nombre de places est limité, ne tardez pas à valider votre inscription !</strong><br>
+      <div data-i18n="p_alert"><strong id="alert-title">Le nombre de places est limité, ne tardez pas à valider votre inscription !</strong><br>
       <span id="alert-open-soon">Ouverture des inscriptions le <b data-cfg="ouvertureInscriptionsTxt"></b> sur ce site. Équipes de sélection ou de regroupement de clubs : candidature avant le <b data-cfg="dateLimiteCandidatures"></b>. </span>Remplissez le formulaire d'inscription, puis payez l'engagement via le lien fourni à la fin du formulaire. Jusqu'au <b data-cfg="dateLimiteClubs"></b>, une seule équipe par sexe et par club. Ensuite, les places libres sont attribuées aux équipes de la liste d'attente.</div>
     </div>
 
     <div class="intro-row">
-    <div class="pres-intro">
+    <div class="pres-intro" data-i18n="p_intro">
       <p>Le Comité du Var organise chaque année un grand tournoi pour les M11 en fin de saison, <strong>sous le soleil de la Méditerranée</strong>. Il réunit habituellement <strong>40 équipes filles et 40 équipes garçons</strong> venues de toute la France et de pays voisins (Italie, Suisse, Espagne…), <strong>mais aussi du bout du monde : La Réunion, Mayotte, la Guadeloupe !</strong> Depuis 2009, le tournoi est approuvé par la Confédération Européenne de Volley-Ball.</p>
       <p>Les enfants y vivent un week-end comme une phase finale de Coupe de France ou les Mini-Volleyades, avec en plus <strong>plein de récompenses pour tous les participants</strong> : tee-shirt, gourde, gobelet, sifflet, médaille et un cadeau (en 2026, un sac banane), sans oublier les trophées du podium et les récompenses spéciales. Avec autant d'équipes, chacun joue à son niveau : les meilleurs se battent pour le podium (<strong>idéal pour préparer la phase finale de Coupe de France M11, du 11 au 13 juin 2027</strong>), d'autres prennent de l'expérience, et les plus débutants s'arrachent pour une victoire qui les comble de bonheur !</p>
     </div>
 
-    <div class="keyfacts">
+    <div class="keyfacts" data-i18n="p_keyfacts">
       <div class="keyfact"><div class="val">80</div><div class="lbl">équipes<br>40 filles · 40 garçons</div></div>
       <div class="keyfact"><div class="val">2 jours</div><div class="lbl">de compétition<br>sur 10 terrains</div></div>
       <div class="keyfact"><div class="val">8 à 9</div><div class="lbl">matchs joués<br>par chaque équipe</div></div>
@@ -604,8 +612,8 @@
     </div>
     </div>
 
-    <div class="section-header"><h2>Règlement</h2><div class="section-line"></div></div>
-    <div class="info-grid">
+    <div class="section-header"><h2 data-i18n="p_h_reglement">Règlement</h2><div class="section-line"></div></div>
+    <div class="info-grid" data-i18n="p_rules">
       <div class="info-card">
         <h3>👥 Équipes et inscriptions</h3>
         <ul>
@@ -640,8 +648,8 @@
       </div>
     </div>
 
-    <div class="section-header"><h2>Programme</h2><div class="section-line"></div></div>
-    <div class="info-card">
+    <div class="section-header"><h2 data-i18n="p_h_prog">Programme</h2><div class="section-line"></div></div>
+    <div class="info-card" data-i18n="p_prog">
       <div class="timeline-days">
         <div class="tl-day">
           <h4 data-cfg="jour1"></h4>
@@ -660,8 +668,8 @@
       <p class="note" style="margin-top:14px">Toutes les équipes doivent être présentes au plus tard le <span data-cfg="jour1min"></span> à 9h. Horaires indicatifs, notamment pour les finales et la cérémonie.</p>
     </div>
 
-    <div class="section-header"><h2>Déroulement sportif</h2><div class="section-badge">Masculin et féminin</div><div class="section-line"></div></div>
-    <div class="info-card">
+    <div class="section-header" data-i18n="p_h_deroul"><h2>Déroulement sportif</h2><div class="section-badge">Masculin et féminin</div><div class="section-line"></div></div>
+    <div class="info-card" data-i18n="p_phases">
       <div class="phase-list">
         <div class="phase"><div class="phase-name">1<sup>re</sup> phase<small><span data-cfg="jour1min"></span></small></div><div>Les 40 équipes sont réparties en <strong>10 poules de 4</strong> par tirage au sort avec chapeaux : jamais 2 équipes du même département dans une poule, mixité géographique recherchée.</div></div>
         <div class="phase"><div class="phase-name">2<sup>e</sup> phase<small><span data-cfg="jour1min"></span></small></div><div>Les 2 premiers de chaque poule et les 4 meilleurs 3<sup>es</sup> rejoignent le <strong>tableau principal</strong> : 24 équipes en 8 poules de 3. Les 2 premiers vont en 1/8<sup>e</sup> de finale, les 3<sup>es</sup> jouent les places 17 à 24.<br>Les 16 autres équipes jouent le <strong>tableau secondaire</strong> en 4 poules de 4.</div></div>
@@ -670,8 +678,8 @@
       <p class="note" style="margin-top:14px">À la fin du tournoi, toutes les équipes auront joué 8 ou 9 matchs sur les 2 jours.</p>
     </div>
 
-    <div class="section-header"><h2>Soirée et hébergement</h2><div class="section-line"></div></div>
-    <div class="info-grid">
+    <div class="section-header"><h2 data-i18n="p_h_soiree">Soirée et hébergement</h2><div class="section-line"></div></div>
+    <div class="info-grid" data-i18n="p_evening">
       <div class="info-card">
         <h3>🎉 Soirée festive</h3>
         <p style="font-size:14px;line-height:1.6">Une soirée festive avec repas sera organisée le <strong>samedi soir à ODALYS de La Londe</strong>.</p>
@@ -686,7 +694,7 @@
       </div>
     </div>
 
-    <div class="contact-band">
+    <div class="contact-band" data-i18n="p_contact">
       <div><strong style="color:#fff">Une question ?</strong> L'équipe d'organisation vous répond.</div>
       <div class="contact-links">
         <a href="mailto:contact@volley83.fr">✉ contact@volley83.fr</a>
@@ -698,39 +706,39 @@
 
   <!-- =================== INSCRIPTION CLUB =================== -->
   <div id="tab-inscription" class="tab-panel">
-    <div class="section-header"><h2>Inscriptions</h2><div class="section-line"></div></div>
+    <div class="section-header"><h2 data-i18n="i_h">Inscriptions</h2><div class="section-line"></div></div>
 
     <div id="insc-soon" class="pres-alert" hidden>
       <span style="font-size:20px">📅</span>
-      <div><strong>Ouverture des inscriptions le <span data-cfg="ouvertureInscriptionsTxt"></span>.</strong><br>
+      <div data-i18n="i_soon"><strong>Ouverture des inscriptions le <span data-cfg="ouvertureInscriptionsTxt"></span>.</strong><br>
       Le formulaire apparaîtra ici à cette date. Le nombre de places est limité : notez la date !<br>
       Équipe de sélection ou de regroupement de clubs ? La <a href="#" onclick="showTab('candidature');return false" style="color:var(--accent)">candidature sélection</a> est ouverte dès maintenant.</div>
     </div>
     <div id="insc-closed" class="pres-alert pres-closed" hidden>
       <span style="font-size:20px">🔒</span>
-      <div><strong>Les inscriptions sont closes.</strong><br>Pour être placé sur liste d'attente : <a href="mailto:contact@volley83.fr" style="color:var(--accent)">contact@volley83.fr</a></div>
+      <div data-i18n="i_closed"><strong>Les inscriptions sont closes.</strong><br>Pour être placé sur liste d'attente : <a href="mailto:contact@volley83.fr" style="color:var(--accent)">contact@volley83.fr</a></div>
     </div>
 
-    <div class="steps">
+    <div class="steps" data-i18n="i_steps">
       <div class="step"><span class="step-n">1</span>Remplissez entièrement le formulaire d'inscription.</div>
       <div class="step"><span class="step-n">2</span>Payez l'engagement (<span data-cfg="prixTxt"></span> par équipe) via le lien fourni à la fin du formulaire.</div>
       <div class="step"><span class="step-n">3</span>Votre inscription est validée à réception du paiement.</div>
     </div>
 
     <div id="insc-open">
-      <p class="pub-lead">Jusqu'au <strong data-cfg="dateLimiteClubs"></strong>, une seule équipe par sexe et par club. Équipes de sélection ou de regroupement de clubs : inscrivez-vous ici aussi, une fois votre <a href="#" onclick="showTab('candidature');return false" style="color:var(--accent)">candidature</a> acceptée.</p>
-      <p class="gform-fallback">Le formulaire ne s'affiche pas ? <a id="gform-link" href="#" target="_blank" rel="noopener">Ouvrez-le dans un nouvel onglet ↗</a> · Formulaire déjà rempli ? <a id="pay-link" href="#" target="_blank" rel="noopener">Payer l'engagement ↗</a></p>
+      <p class="pub-lead" data-i18n="i_lead">Jusqu'au <strong data-cfg="dateLimiteClubs"></strong>, une seule équipe par sexe et par club. Équipes de sélection ou de regroupement de clubs : inscrivez-vous ici aussi, une fois votre <a href="#" onclick="showTab('candidature');return false" style="color:var(--accent)">candidature</a> acceptée.</p>
+      <p class="gform-fallback"><span data-i18n="i_gf1">Le formulaire ne s'affiche pas ?</span> <a id="gform-link" href="#" target="_blank" rel="noopener" data-i18n="i_gf2">Ouvrez-le dans un nouvel onglet ↗</a> · <span data-i18n="i_gf3">Formulaire déjà rempli ?</span> <a id="pay-link" href="#" target="_blank" rel="noopener" data-i18n="i_gf4">Payer l'engagement ↗</a></p>
       <div id="gform-holder"></div>
     </div>
   </div>
 
   <!-- =================== CANDIDATURE SÉLECTION =================== -->
   <div id="tab-candidature" class="tab-panel">
-    <div class="section-header"><h2>Candidature sélection</h2><div class="section-badge">Sélections ou regroupements de clubs</div><div class="section-line"></div></div>
+    <div class="section-header" data-i18n="c_header"><h2>Candidature sélection</h2><div class="section-badge">Sélections ou regroupements de clubs</div><div class="section-line"></div></div>
     <div class="pub-form-wrap">
       <div class="cand-warning">
         <div class="cw-icon">⚠️</div>
-        <div>
+        <div data-i18n="c_warn">
           <div class="cw-title">Formulaire réservé aux sélections et regroupements de clubs</div>
           <p>Il concerne uniquement les équipes de <b>Comité</b>, de <b>Ligue</b>, de <b>bassin de pratique</b> ou de <b>regroupement de plusieurs clubs</b>.</p>
           <p><b>Vous êtes un club et vous inscrivez votre propre équipe ?</b> Ne remplissez pas ce formulaire : utilisez le <a href="#" onclick="showTab('inscription');return false">formulaire d'inscription des clubs</a>, ouvert à partir du <span data-cfg="ouvertureInscriptionsTxt"></span>.</p>
@@ -738,10 +746,10 @@
       </div>
       <div id="cand-deadline" class="pres-alert" style="margin-bottom:20px">
         <span style="font-size:20px">⏰</span>
-        <div><strong>Date limite des candidatures : <span data-cfg="dateLimiteCandidatures"></span></strong><br>
+        <div data-i18n="c_deadline"><strong>Date limite des candidatures : <span data-cfg="dateLimiteCandidatures"></span></strong><br>
         Réponse <span data-cfg="dateReponseSelections"></span>, date d'ouverture des inscriptions.</div>
       </div>
-      <div class="info-card" style="margin-bottom:20px">
+      <div class="info-card" style="margin-bottom:20px" data-i18n="c_rules">
         <h3>📋 Règlement particulier</h3>
         <ul>
           <li>Sont concernées les équipes de sélection (Comité, Ligue), de bassin de pratique ou de regroupement de clubs.</li>
@@ -753,57 +761,57 @@
         </ul>
       </div>
 
-      <div id="cand-closed" class="pres-alert pres-closed" hidden><span style="font-size:20px">🔒</span><div><strong>Les candidatures sont closes.</strong><br>Pour toute question : <a href="mailto:contact@volley83.fr" style="color:var(--accent)">contact@volley83.fr</a></div></div>
+      <div id="cand-closed" class="pres-alert pres-closed" hidden><span style="font-size:20px">🔒</span><div data-i18n="c_closed"><strong>Les candidatures sont closes.</strong><br>Pour toute question : <a href="mailto:contact@volley83.fr" style="color:var(--accent)">contact@volley83.fr</a></div></div>
 
       <form class="pub-form" id="cand-form" translate="no" novalidate onsubmit="submitCandidature(event)">
         <fieldset>
-          <legend>La structure</legend>
+          <legend data-i18n="c_lg1">La structure</legend>
           <div class="pf-row">
-            <div class="pf"><label for="c-type">Type de structure <span class="req">*</span></label>
+            <div class="pf"><label for="c-type" data-i18n="c_l_type">Type de structure <span class="req">*</span></label>
               <select id="c-type" required>
-                <option value="">Choisir…</option>
-                <option value="Comité départemental">Comité départemental</option>
-                <option value="Ligue régionale">Ligue régionale</option>
-                <option value="Bassin de pratique">Bassin de pratique</option>
-                <option value="Regroupement de clubs">Regroupement de clubs</option>
-                <option value="Autre">Autre</option>
+                <option value="" data-i18n="c_o0">Choisir…</option>
+                <option value="Comité départemental" data-i18n="c_o1">Comité départemental</option>
+                <option value="Ligue régionale" data-i18n="c_o2">Ligue régionale</option>
+                <option value="Bassin de pratique" data-i18n="c_o3">Bassin de pratique</option>
+                <option value="Regroupement de clubs" data-i18n="c_o4">Regroupement de clubs</option>
+                <option value="Autre" data-i18n="c_o5">Autre</option>
               </select></div>
-            <div class="pf"><label for="c-structure">Nom (Comité, clubs…) <span class="req">*</span></label><input id="c-structure" required maxlength="150" placeholder="ex. Comité des Alpes-Maritimes"></div>
+            <div class="pf"><label for="c-structure" data-i18n="c_l_struct">Nom (Comité, clubs…) <span class="req">*</span></label><input id="c-structure" required maxlength="150" placeholder="ex. Comité des Alpes-Maritimes" data-i18n-ph="c_ph_struct"></div>
           </div>
-          <div class="pf"><label for="c-clubs">Clubs concernés <span class="hint" style="display:inline">(obligatoire pour un regroupement ou un bassin)</span></label><input id="c-clubs" maxlength="400" placeholder="Pour un regroupement : liste des clubs"><span class="hint">Rappel : ces clubs ne pourront pas engager d'équipe de club dans le même tableau.</span></div>
+          <div class="pf"><label for="c-clubs" data-i18n="c_l_clubs">Clubs concernés <span class="hint" style="display:inline">(obligatoire pour un regroupement ou un bassin)</span></label><input id="c-clubs" maxlength="400" placeholder="Pour un regroupement : liste des clubs" data-i18n-ph="c_ph_clubs"><span class="hint" data-i18n="c_h_clubs">Rappel : ces clubs ne pourront pas engager d'équipe de club dans le même tableau.</span></div>
         </fieldset>
 
         <fieldset>
-          <legend>Équipes souhaitées</legend>
+          <legend data-i18n="c_lg2">Équipes souhaitées</legend>
           <table class="teams-table">
-            <thead><tr><th></th><th>Nombre d'équipes souhaitées</th><th>Nombre de joueurs (environ)</th></tr></thead>
+            <thead><tr><th></th><th data-i18n="c_th1">Nombre d'équipes souhaitées</th><th data-i18n="c_th2">Nombre de joueurs (environ)</th></tr></thead>
             <tbody>
-              <tr><td>Garçons</td><td><input type="number" id="c-eq-g" min="0" max="4" value="0" inputmode="numeric"></td><td><input type="number" id="c-j-g" min="0" max="40" value="0" inputmode="numeric"></td></tr>
-              <tr><td>Filles</td><td><input type="number" id="c-eq-f" min="0" max="4" value="0" inputmode="numeric"></td><td><input type="number" id="c-j-f" min="0" max="40" value="0" inputmode="numeric"></td></tr>
+              <tr><td data-i18n="c_boys">Garçons</td><td><input type="number" id="c-eq-g" min="0" max="4" value="0" inputmode="numeric"></td><td><input type="number" id="c-j-g" min="0" max="40" value="0" inputmode="numeric"></td></tr>
+              <tr><td data-i18n="c_girls">Filles</td><td><input type="number" id="c-eq-f" min="0" max="4" value="0" inputmode="numeric"></td><td><input type="number" id="c-j-f" min="0" max="40" value="0" inputmode="numeric"></td></tr>
             </tbody>
           </table>
         </fieldset>
 
         <fieldset>
-          <legend>Contact</legend>
-          <div class="pf"><label for="c-nom">Nom du contact <span class="req">*</span></label><input id="c-nom" required maxlength="120" autocomplete="name"></div>
+          <legend data-i18n="c_lg3">Contact</legend>
+          <div class="pf"><label for="c-nom" data-i18n="c_l_nom">Nom du contact <span class="req">*</span></label><input id="c-nom" required maxlength="120" autocomplete="name"></div>
           <div class="pf-row">
-            <div class="pf"><label for="c-tel">Portable <span class="req">*</span></label><input id="c-tel" type="tel" required maxlength="30" autocomplete="tel" placeholder="06 12 34 56 78"></div>
-            <div class="pf"><label for="c-mail">Mail <span class="req">*</span></label><input id="c-mail" type="email" required maxlength="150" autocomplete="email"></div>
+            <div class="pf"><label for="c-tel" data-i18n="c_l_tel">Portable <span class="req">*</span></label><input id="c-tel" type="tel" required maxlength="30" autocomplete="tel" placeholder="06 12 34 56 78" data-i18n-ph="c_ph_tel"></div>
+            <div class="pf"><label for="c-mail" data-i18n="c_l_mail">Mail <span class="req">*</span></label><input id="c-mail" type="email" required maxlength="150" autocomplete="email"></div>
           </div>
         </fieldset>
 
         <fieldset>
-          <legend>Motivations</legend>
-          <div class="pf"><label for="c-motiv">Vos motivations pour engager une équipe de sélection ou de regroupement de clubs <span class="req">*</span></label>
-            <textarea id="c-motiv" required maxlength="4000" placeholder="Vos actions durant l'année, la préparation, les autres équipes engagées par ce regroupement…"></textarea></div>
+          <legend data-i18n="c_lg4">Motivations</legend>
+          <div class="pf"><label for="c-motiv" data-i18n="c_l_motiv">Vos motivations pour engager une équipe de sélection ou de regroupement de clubs <span class="req">*</span></label>
+            <textarea id="c-motiv" required maxlength="4000" data-i18n-ph="c_ph_motiv" placeholder="Vos actions durant l'année, la préparation, les autres équipes engagées par ce regroupement…"></textarea></div>
         </fieldset>
 
-        <label class="pf-check"><input type="checkbox" id="c-ok" required><span>J'ai pris connaissance du règlement particulier des sélections. <span class="req" style="color:var(--accent)">*</span></span></label>
+        <label class="pf-check"><input type="checkbox" id="c-ok" required><span data-i18n="c_ok">J'ai pris connaissance du règlement particulier des sélections. <span class="req" style="color:var(--accent)">*</span></span></label>
         <div class="hp-field" aria-hidden="true"><label>Ne pas remplir<input id="c-website" tabindex="-1" autocomplete="off"></label></div>
 
         <div class="form-msg" id="cand-form-msg"></div>
-        <button type="submit" class="btn-cta primary btn-submit" id="cand-submit">Envoyer la candidature</button>
+        <button type="submit" class="btn-cta primary btn-submit" id="cand-submit" data-i18n="c_submit">Envoyer la candidature</button>
       </form>
     </div>
   </div>
@@ -1995,17 +2003,18 @@ function renderHebergements() {
 function applyConfig() {
   renderHebergements();
   const vals = {
-    editionTxt: TIP.edition + 'ème édition',
+    editionTxt: editionLabel(TIP.edition),
     annee: TIP.annee,
-    dates: TIP.dates,
-    jour1: TIP.jour1, jour2: TIP.jour2,
-    jour1min: TIP.jour1.toLowerCase(), jour2min: TIP.jour2.toLowerCase(),
+    dates: locDate(TIP.dates),
+    jour1: locDate(TIP.jour1), jour2: locDate(TIP.jour2),
+    jour1min: LANG === 'en' ? locDate(TIP.jour1) : locDate(TIP.jour1).toLowerCase(),
+    jour2min: LANG === 'en' ? locDate(TIP.jour2) : locDate(TIP.jour2).toLowerCase(),
     naissance: TIP.naissance,
-    prixTxt: TIP.prix + ' €',
-    dateLimiteClubs: TIP.dateLimiteClubs,
-    dateReponseSelections: TIP.dateReponseSelections,
-    dateLimiteCandidatures: TIP.dateLimiteCandidatures,
-    ouvertureInscriptionsTxt: TIP.ouvertureInscriptionsTxt,
+    prixTxt: LANG === 'en' ? '€' + TIP.prix : TIP.prix + ' €',
+    dateLimiteClubs: locDate(TIP.dateLimiteClubs),
+    dateReponseSelections: locDate(TIP.dateReponseSelections),
+    dateLimiteCandidatures: locDate(TIP.dateLimiteCandidatures),
+    ouvertureInscriptionsTxt: locDate(TIP.ouvertureInscriptionsTxt),
   };
   document.querySelectorAll('[data-cfg]').forEach(el => {
     const k = el.dataset.cfg;
@@ -2058,11 +2067,11 @@ function applyMode() {
   const badge = document.getElementById('hdr-badge'), sub = document.getElementById('hdr-sub');
   if (insc) {
     badge.textContent = 'TIP ' + TIP.annee;
-    sub.innerHTML = TIP.edition + 'ème édition &nbsp;·&nbsp; Comité du Var de Volley-Ball';
+    sub.innerHTML = editionLabel(TIP.edition) + ' &nbsp;·&nbsp; Comité du Var de Volley-Ball';
   } else {
     const r = currentResultsEdition();
     badge.textContent = 'TIP ' + r.annee;
-    sub.innerHTML = r.edition + 'ème édition &nbsp;·&nbsp; Comité du Var de Volley-Ball';
+    sub.innerHTML = editionLabel(r.edition) + ' &nbsp;·&nbsp; Comité du Var de Volley-Ball';
   }
   // Formulaire des sélections ouvert / clos
   const candOpen = SETTINGS.candidatures_ouvertes === true && new Date() < new Date(TIP.fermetureCandidatures + 'T00:00:00');
@@ -2072,9 +2081,9 @@ function applyMode() {
   document.getElementById('cand-deadline').hidden = !candOpen;
   const dl = TIP.fermetureCandidatures.split('-'), lim = new Date(dl[0], dl[1] - 1, dl[2] - 1);
   const dlTxt = String(lim.getDate()).padStart(2, '0') + '/' + String(lim.getMonth() + 1).padStart(2, '0');
-  document.getElementById('cta-candidature').textContent = candOpen ? '🤝 Candidature sélection · avant le ' + dlTxt : '🤝 Sélections : candidatures closes';
+  document.getElementById('cta-candidature').textContent = candOpen ? t('js_cta_cand', '🤝 Candidature sélection · avant le {d}', { d: dlTxt }) : t('js_cta_cand_closed', '🤝 Sélections : candidatures closes');
   const candTab = document.querySelector('.tab-btn[data-tab="candidature"]');
-  if (candTab) candTab.textContent = candOpen ? '🤝 Candidature sélection (avant le ' + dlTxt + ')' : '🤝 Candidature sélection';
+  if (candTab) candTab.textContent = candOpen ? t('js_tab_cand', '🤝 Candidature sélection (avant le {d})', { d: dlTxt }) : t('js_tab_cand_plain', '🤝 Candidature sélection');
   // Inscriptions des clubs : bientôt / ouvertes / closes
   const ist = clubsInscriptionState();
   document.getElementById('insc-soon').hidden = ist !== 'soon';
@@ -2083,9 +2092,9 @@ function applyMode() {
   document.querySelector('#tab-inscription .steps').hidden = ist === 'closed';
   document.getElementById('alert-open-soon').hidden = ist !== 'soon';
   const cta = document.getElementById('cta-inscription');
-  cta.textContent = ist === 'open' ? '📝 S\'inscrire' : ist === 'soon' ? '📅 Ouverture des inscriptions le ' + TIP.ouvertureInscriptionsTxt.replace(/^\S+ /, '').replace(/ \d{4}$/, '') : '🔒 Inscriptions closes';
+  cta.textContent = ist === 'open' ? t('js_cta_insc_open', '📝 S\'inscrire') : ist === 'soon' ? t('js_cta_insc_soon', '📅 Ouverture des inscriptions le ') + locDate(TIP.ouvertureInscriptionsTxt).replace(/^\S+ /, '').replace(/( de)? \d{4}$/, '') : t('js_cta_insc_closed', '🔒 Inscriptions closes');
   const tabBtn = document.querySelector('.tab-btn[data-tab="inscription"]');
-  if (tabBtn) { const d = TIP.ouvertureInscriptions.split('-'); tabBtn.textContent = ist === 'soon' ? '📝 Inscriptions (ouverture le ' + d[2] + '/' + d[1] + ')' : '📝 Inscriptions'; }
+  if (tabBtn) { const d = TIP.ouvertureInscriptions.split('-'); tabBtn.textContent = ist === 'soon' ? t('js_tab_insc_soon', '📝 Inscriptions (ouverture le {d})', { d: d[2] + '/' + d[1] }) : t('js_tab_insc', '📝 Inscriptions'); }
   if (ist !== 'open') gformMounted = '';
   else if (document.getElementById('tab-inscription').classList.contains('active')) mountGForm();
   // Si l'onglet affiché n'est plus visible pour le public, revenir à l'accueil du mode
@@ -2157,9 +2166,9 @@ function mountGForm() {
   if (embed) {
     holder.innerHTML = '<iframe class="gform-frame" src="' + esc(embed) + '" title="Formulaire d\'inscription" loading="lazy">Chargement…</iframe>';
   } else if (url) {
-    holder.innerHTML = '<a class="btn-cta primary" href="' + esc(url) + '" target="_blank" rel="noopener">📝 Ouvrir le formulaire d\'inscription ↗</a>';
+    holder.innerHTML = '<a class="btn-cta primary" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(t('js_gf_open', '📝 Ouvrir le formulaire d\'inscription ↗')) + '</a>';
   } else {
-    holder.innerHTML = '<div class="empty-state">Le formulaire d\'inscription sera bientôt disponible.</div>';
+    holder.innerHTML = '<div class="empty-state">' + esc(t('js_gf_soon', 'Le formulaire d\'inscription sera bientôt disponible.')) + '</div>';
   }
 }
 
@@ -2181,9 +2190,9 @@ async function submitCandidature(ev) {
   const mail = $('c-mail');
   if (mail.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.value.trim())) { mail.classList.add('invalid'); firstBad = firstBad || mail; }
   const n = id => Math.max(0, parseInt($(id).value, 10) || 0);
-  if (firstBad) { showMsg('cand-form-msg', 'Merci de compléter les champs en rouge.', false); firstBad.focus(); return; }
-  if (n('c-eq-g') + n('c-eq-f') === 0) { showMsg('cand-form-msg', 'Indiquez au moins une équipe souhaitée (garçons ou filles).', false); $('c-eq-g').focus(); return; }
-  if (!$('c-ok').checked) { showMsg('cand-form-msg', 'Merci de cocher la case de prise de connaissance du règlement particulier.', false); return; }
+  if (firstBad) { showMsg('cand-form-msg', t('js_c_err_fields', 'Merci de compléter les champs en rouge.'), false); firstBad.focus(); return; }
+  if (n('c-eq-g') + n('c-eq-f') === 0) { showMsg('cand-form-msg', t('js_c_err_team', 'Indiquez au moins une équipe souhaitée (garçons ou filles).'), false); $('c-eq-g').focus(); return; }
+  if (!$('c-ok').checked) { showMsg('cand-form-msg', t('js_c_err_ok', 'Merci de cocher la case de prise de connaissance du règlement particulier.'), false); return; }
 
   const row = {
     edition: TIP.edition,
@@ -2198,7 +2207,7 @@ async function submitCandidature(ev) {
     motivations: $('c-motiv').value.trim(),
   };
   const btn = $('cand-submit');
-  btn.disabled = true; btn.textContent = 'Envoi en cours…';
+  btn.disabled = true; btn.textContent = t('js_c_sending', 'Envoi en cours…');
   try {
     const res = await fetch(SUPABASE_URL + '/rest/v1/candidatures', { method: 'POST', headers: sbHeaders({ 'Prefer': 'return=minimal' }), body: JSON.stringify(row) });
     if (!res.ok) throw new Error('Erreur ' + res.status + ' ' + (await res.text()));
@@ -2206,14 +2215,14 @@ async function submitCandidature(ev) {
     form.dataset.sent = '1';
     form.reset();
     form.querySelectorAll('fieldset, .pf-check, .btn-submit').forEach(el => el.hidden = true);
-    showMsg('cand-form-msg', '✓ Candidature bien reçue, merci ! Nous étudions toutes les demandes et vous répondrons ' + TIP.dateReponseSelections + ' à l\'adresse ' + row.contact_mail + '.', true);
+    showMsg('cand-form-msg', t('js_c_ok', '✓ Candidature bien reçue, merci ! Nous étudions toutes les demandes et vous répondrons {date} à l\'adresse {mail}.', { date: locDate(TIP.dateReponseSelections), mail: row.contact_mail }), true);
     clearTimeout($('cand-form-msg')._t);
     $('cand-form-msg').scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch(e) {
     console.error(e);
-    showMsg('cand-form-msg', 'L\'envoi n\'a pas fonctionné. Réessayez dans un instant ou écrivez-nous à contact@volley83.fr.', false);
+    showMsg('cand-form-msg', t('js_c_fail', 'L\'envoi n\'a pas fonctionné. Réessayez dans un instant ou écrivez-nous à contact@volley83.fr.'), false);
   } finally {
-    btn.disabled = false; btn.textContent = 'Envoyer la candidature';
+    btn.disabled = false; btn.textContent = t('js_c_submit', 'Envoyer la candidature');
   }
 }
 
@@ -2427,6 +2436,8 @@ async function archiveCurrentEdition() {
 }
 
 async function init() {
+  renderLangSwitch();
+  applyI18n();
   applyConfig();
   await loadSettings();
   // Reconnexion admin automatique pendant la session du navigateur
