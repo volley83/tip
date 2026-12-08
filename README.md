@@ -18,3 +18,10 @@ En ligne : https://volley83.github.io/tip/
 - Égalité parfaite entre 3es : ordre de l'Excel, ou bouton ⇅ dans « meilleurs 3es » (réglage `departage_b3`).
 - Onglet « Terrains » : ordre des matchs par salle et par terrain, vert = terminé, orange = prochain match, recherche d'une équipe (matchs et arbitrages).
 - Vérifié sur 2026 : la composition calculée du 2e tour et du 1er tour des finales est identique à celle de l'Excel.
+
+## Mode aperçu, 4 états et accès organisateur (décembre 2026)
+
+- **Mode aperçu** (onglet Terrains, admin) : joue le tournoi avec des scores fictifs, créneau par créneau, sans rien enregistrer ; tous les onglets suivent. Bandeau en bas : ◀ ▶ et « Quitter ».
+- **4 états par match** : joué (vert : score saisi ou « Fini »), en cours (vert clair, clignotant), prochaine rencontre · préparez-vous (cadre doré), à venir (gris).
+- **Accès organisateur** : mot de passe dédié (Admin › Site), qui ne donne accès qu'aux boutons ▶ Lancer / ✓ Fini / ↺ de l'onglet Terrains. La salle choisie est mémorisée sur l'appareil. États dans la table `tip_terrain_etat` (lecture publique, rafraîchie toutes les 15 s).
+- Script à lancer une fois : `sql/supabase-terrains.sql`.

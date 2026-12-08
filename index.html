@@ -399,6 +399,16 @@
   .cand-detail select { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
   @media (max-width: 560px) { .cand-detail dl { grid-template-columns: 1fr; gap: 2px; } .cand-detail dt { margin-top: 8px; } }
   .cand-count { font-family: 'Bebas Neue',sans-serif; font-size: 40px; color: var(--accent); line-height: 1; }
+  .orga-note { background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.4); border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.5; }
+  .orga-note p { margin: 0 0 10px; }
+  .apercu-box { border: 1px dashed var(--accent); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; background: rgba(245,158,11,0.06); display: flex; flex-direction: column; gap: 10px; }
+  .apercu-box .ap-head { font-size: 14px; } .apercu-box .ap-head span { color: var(--text-muted); font-size: 12px; margin-left: 6px; }
+  .apercu-box .ap-ctrl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .apercu-box select { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; }
+  .apercu-box .ap-pos { font-size: 12px; color: var(--text-muted); }
+  .apercu-banner { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 9999; background: var(--accent); color: #111; font-weight: 700; font-size: 13px; padding: 8px 10px 8px 16px; border-radius: 24px; box-shadow: 0 4px 18px rgba(0,0,0,.4); display: flex; gap: 10px; align-items: center; white-space: nowrap; }
+  .apercu-banner[hidden] { display: none; }
+  .apercu-banner button { background: #111; color: #fff; border: 0; border-radius: 16px; padding: 4px 12px; font: inherit; font-size: 12px; cursor: pointer; }
   .terr-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
   .terr-sessions, .terr-salles { display: flex; gap: 8px; flex-wrap: wrap; }
   .terr-chip { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 20px; padding: 7px 14px; font-size: 13px; cursor: pointer; font-family: inherit; }
@@ -407,8 +417,9 @@
   .terr-tools { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 16px; }
   .terr-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); }
   .terr-legend .lg::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
-  .terr-legend .done::before { background: rgba(34,197,94,.55); }
-  .terr-legend .next::before { background: var(--accent); }
+  .terr-legend .done::before { background: rgba(22,101,52,.9); border: 1px solid rgba(34,197,94,.8); }
+  .terr-legend .live::before { background: #86efac; }
+  .terr-legend .next::before { background: transparent; border: 2px solid var(--gold); }
   .terr-legend .todo::before { background: var(--surface); border: 1px solid var(--border); }
   .terr-legend .arb::before { background: transparent; border: 2px dashed var(--accent); }
   .terr-salle { margin-bottom: 22px; }
@@ -428,9 +439,19 @@
   .tm .tm-t b { font-variant-numeric: tabular-nums; }
   .tm .ph { color: var(--text-muted); font-style: italic; }
   .tm .tm-arb { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
-  .tm.done { background: rgba(34,197,94,.13); border-color: rgba(34,197,94,.45); }
-  .tm.next { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-  .tm.next::after { content: 'En cours'; position: absolute; top: -8px; right: 8px; background: var(--accent); color: #111; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 8px; }
+  .tm.done { background: rgba(22,101,52,.35); border-color: rgba(34,197,94,.55); }
+  .tm.live { background: rgba(134,239,172,.16); border-color: #86efac; box-shadow: 0 0 0 1px #86efac inset; }
+  .tm.next { background: rgba(251,191,36,.08); border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+  .tm.todo { opacity: .72; }
+  .tm-tag { font-size: 11px; font-weight: 800; letter-spacing: .3px; margin: -2px 0 4px; text-transform: uppercase; }
+  .tm-tag.live { color: #86efac; animation: tmpulse 1.6s ease-in-out infinite; }
+  .tm-tag.next { color: var(--gold); }
+  @keyframes tmpulse { 50% { opacity: .45; } }
+  .tm-btns { display: flex; gap: 6px; margin-top: 7px; }
+  .tm-btn { flex: 1; border: 1px solid var(--border); background: rgba(255,255,255,.06); color: var(--text); border-radius: 8px; padding: 9px 6px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tm-btn.go { background: #16a34a; border-color: #16a34a; color: #fff; }
+  .tm-btn.ok { background: rgba(134,239,172,.2); border-color: #86efac; color: #dcfce7; }
+  .tm-btns .tm-btn:only-child { flex: 1; }
   .tm.hl { outline: 2px solid #fff; }
   .tm.hl-arb { outline: 2px dashed var(--accent); }
   .tm.dim { opacity: .35; }
@@ -453,6 +474,7 @@
 </style>
 </head>
 <body>
+<div class="apercu-banner" id="apercu-banner" hidden>🧪 APERÇU · scores fictifs <button onclick="apercuPas(-1)" title="Reculer d'un créneau">◀</button><span id="apercu-banner-pos"></span><button onclick="apercuPas(1)" title="Avancer d'un créneau">▶</button><button onclick="apercuStop()">Quitter</button></div>
 
 <header>
   <div class="header-inner">
@@ -544,7 +566,17 @@
           <div class="form-group"><label>Fin de la règle « 1 équipe par club et par tableau »</label><input type="date" id="set-limite-2e">
             <span class="admin-note">Avant cette date, la 2e équipe d'un club part automatiquement en liste d'attente. Au-delà du nombre de places, toute nouvelle équipe part en liste d'attente.</span>
             <div class="admin-row-btns"><button class="btn-sm green" onclick="saveInscReglages()">Enregistrer places et date</button></div></div>
+          <div class="form-group"><label>Mot de passe « organisateur » (gymnases : lancement des matchs, onglet Terrains)</label>
+            <div style="display:flex;gap:8px"><input type="text" id="set-orga-pwd" placeholder="nouveau mot de passe (6 caractères min.)" autocomplete="off" style="flex:1">
+            <button class="btn-sm green" onclick="saveOrgaPwd()">Changer</button></div>
+            <span class="admin-note">À donner aux responsables de chaque gymnase. Il ne permet ni de saisir des scores, ni de voir l'admin.</span>
+            <div class="admin-row-btns"><button class="btn-sm red" onclick="resetEtats()">Remettre tous les matchs « à venir » (avant le tournoi)</button></div></div>
           <div class="admin-msg" id="site-msg"></div>
+        </div>
+
+        <div class="orga-note" id="orga-note" hidden>
+          <p><b>Accès organisateur.</b> Va dans l'onglet <b>🏟 Terrains</b>, choisis ta salle, puis appuie sur <b>▶ Lancer</b> au début de chaque match et sur <b>✓ Fini</b> à la fin. Tout le monde voit aussitôt le match en cours et le suivant.</p>
+          <button class="btn-sm green" onclick="closeAdmin();showTab('terrains')">Aller aux terrains →</button>
         </div>
 
         <!-- ===== PANNEAU INSCRIPTIONS DES CLUBS ===== -->
@@ -1092,13 +1124,24 @@
   <!-- SEARCH -->
   <div id="tab-terrains" class="tab-panel">
     <div class="section-header"><h2>Ordre des matchs par terrain</h2><div class="section-line"></div></div>
+    <div class="apercu-box" id="apercu-box" hidden>
+      <div class="ap-head"><b>🧪 Mode aperçu</b> <span>réservé à l'admin · scores fictifs, rien n'est enregistré, le public ne voit rien</span></div>
+      <div class="ap-ctrl">
+        <select id="apercu-etape" onchange="apercuEtape(this.value)"></select>
+        <button class="btn-sm" onclick="apercuPas(-1)" title="Reculer d'un créneau">◀ créneau</button>
+        <button class="btn-sm" onclick="apercuPas(1)" title="Avancer d'un créneau">créneau ▶</button>
+        <button class="btn-sm" onclick="apercuPas(-999)">⏮ début</button>
+        <span class="ap-pos" id="apercu-pos"></span>
+        <button class="btn-sm red" id="apercu-stop" onclick="apercuStop()" hidden>Quitter l'aperçu</button>
+      </div>
+    </div>
     <div class="terr-bar">
       <div class="terr-sessions" id="terr-sessions"></div>
       <div class="terr-salles" id="terr-salles"></div>
     </div>
     <div class="terr-tools">
       <div class="search-bar" style="max-width:420px;margin:0"><span>🔍</span><input type="text" id="terr-team" placeholder="Surligner une équipe (matchs et arbitrages)…" oninput="renderTerrains()"></div>
-      <div class="terr-legend"><span class="lg done">Joué (score saisi)</span><span class="lg next">En cours</span><span class="lg todo">À jouer</span><span class="lg arb">Arbitrage de l'équipe</span></div>
+      <div class="terr-legend"><span class="lg done">Joué</span><span class="lg live">En cours</span><span class="lg next">Prochaine rencontre</span><span class="lg todo">À venir</span><span class="lg arb">Arbitrage de l'équipe</span></div>
     </div>
     <div id="terr-grid"></div>
   </div>
@@ -1628,48 +1671,191 @@ function defaultTerrSession() {
   }
   return 'fin2';
 }
+// États envoyés depuis les gymnases (accès organisateur) : { clé: 'en_cours' | 'termine' }
+let ETATS = {};
+function slotKey(slot) { return slot.n ? `${slot.g}|fin|${slot.n}` : `${slot.g}|${slot.t}|${slot.p}|${slot.m}`; }
+async function loadEtats() {
+  try {
+    const rows = await sbFetch('GET', 'tip_terrain_etat?select=cle,etat');
+    if (!Array.isArray(rows)) return;
+    const o = {}; rows.forEach(x => o[x.cle] = x.etat);
+    ETATS = o;
+  } catch(e) { /* table pas encore créée : on se contente des scores */ }
+}
+function peutLancer() { return adminLoggedIn && ['orga', 'full', 'scores'].includes(ADMIN_ROLE) && APERCU == null; }
+async function setEtat(k, e) {
+  const avant = ETATS[k];
+  if (e) ETATS[k] = e; else delete ETATS[k];
+  renderTerrains();
+  try { await sbRpc('tip_set_etat', { pwd: ADMIN_PWD, k, e: e || null }); }
+  catch(err) {
+    if (avant) ETATS[k] = avant; else delete ETATS[k];
+    renderTerrains();
+    alert('Pas enregistré : ' + err.message + (/tip_set_etat/.test(err.message) ? ' (le script SQL des terrains n\'a pas encore été lancé)' : ''));
+  }
+}
 function renderTerrains() {
   const grid = document.getElementById('terr-grid');
   if (!grid || typeof STRUCT === 'undefined' || !STRUCT.sessions) return;
   if (!TERR_SESSION) TERR_SESSION = defaultTerrSession();
+  if (TERR_SALLE === '' && !renderTerrains.init) { renderTerrains.init = true; try { TERR_SALLE = localStorage.getItem('tip_salle') || ''; } catch(e) {} }
+  const etats = APERCU != null ? APERCU_ETATS : ETATS;
   const sessions = STRUCT.sessions[TERR_SESSION] || [];
+  const estFini = (r, m) => !!(m && m.winner) || etats[slotKey(r)] === 'termine';
   document.getElementById('terr-sessions').innerHTML = TERR_SESSIONS.filter(s => STRUCT.sessions[s.key]).map(s => {
     const slots = STRUCT.sessions[s.key].flatMap(x => x.terrains.flatMap(t => t.rows.filter(r => !r.label)));
-    const done = slots.filter(r => { const x = terrMatch(r); return x && x.m.winner; }).length;
+    const done = slots.filter(r => { const x = terrMatch(r); return estFini(r, x && x.m); }).length;
     return `<button class="terr-chip${s.key === TERR_SESSION ? ' active' : ''}" onclick="TERR_SESSION='${s.key}';renderTerrains()">${s.lib}<span class="cnt">${done}/${slots.length}</span></button>`;
   }).join('');
   const salles = [...new Set(sessions.map(x => x.salle))];
-  if (TERR_SALLE && !salles.includes(TERR_SALLE)) TERR_SALLE = '';
+  const salleVue = salles.includes(TERR_SALLE) ? TERR_SALLE : '';
   document.getElementById('terr-salles').innerHTML = ['', ...salles].map(sa =>
-    `<button class="terr-chip${sa === TERR_SALLE ? ' active' : ''}" onclick="TERR_SALLE=this.dataset.s;renderTerrains()" data-s="${esc(sa)}">${sa ? esc(sa) : 'Toutes les salles'}</button>`).join('');
+    `<button class="terr-chip${sa === salleVue ? ' active' : ''}" onclick="TERR_SALLE=this.dataset.s;try{localStorage.setItem('tip_salle',TERR_SALLE)}catch(e){};renderTerrains()" data-s="${esc(sa)}">${sa ? esc(sa) : 'Toutes les salles'}</button>`).join('');
   const q = norm(document.getElementById('terr-team').value);
   const nom = t => isPH(t) ? `<span class="ph">${esc(t || 'À déterminer')}</span>` : esc(t);
+  const lancer = peutLancer();
   const parSalle = {};
-  sessions.filter(x => !TERR_SALLE || x.salle === TERR_SALLE).forEach(x => (parSalle[x.salle] = parSalle[x.salle] || []).push(...x.terrains));
+  sessions.filter(x => !salleVue || x.salle === salleVue).forEach(x => (parSalle[x.salle] = parSalle[x.salle] || []).push(...x.terrains));
   grid.innerHTML = Object.entries(parSalle).map(([salle, terrains]) => `<div class="terr-salle"><h3>${esc(salle)}</h3><div class="terr-cols">${
     terrains.sort((a, b) => a.num - b.num).map(t => {
-      let nextDone = false, k = 0;
-      const items = t.rows.map(r => {
+      // 4 états : joué (vert) · en cours (vert clair) · prochain, préparez-vous (doré) · à venir (gris)
+      const infos = t.rows.map(r => {
+        if (r.label) return { r };
+        const x = terrMatch(r); if (!x) return { r };
+        const k = slotKey(r), fini = estFini(r, x.m), enCours = !fini && etats[k] === 'en_cours';
+        return { r, x, k, fini, enCours };
+      });
+      const dernier = infos.reduce((acc, it, i) => (it.fini || it.enCours) ? i : acc, -1);
+      let prochain = infos.findIndex((it, i) => i > dernier && it.x && !it.fini && !it.enCours);
+      if (prochain < 0) prochain = infos.findIndex(it => it.x && !it.fini && !it.enCours);
+      let k = 0;
+      const items = infos.map((it, i) => {
+        const r = it.r;
         if (r.label) return `<div class="terr-label">${esc(r.label.replace(/REPRISE/i, 'Reprise').replace(/DIMANCHE/i, 'dimanche').replace(/\s+\d+\s+\w+$/, ''))}</div>`;
-        const x = terrMatch(r); k++;
-        if (!x) return '';
-        const m = x.m, done = !!m.winner;
-        let cls = done ? 'done' : '';
-        if (!done && !nextDone) { cls = 'next'; nextDone = true; }
+        k++;
+        if (!it.x) return '';
+        const m = it.x.m, joue = !!m.winner;
+        let cls = it.fini ? 'done' : it.enCours ? 'live' : i === prochain ? 'next' : 'todo';
         if (q) {
-          const joue = norm(m.team1).includes(q) || norm(m.team2).includes(q), arbitre = x.arb && norm(x.arb).includes(q);
-          cls += joue ? ' hl' : arbitre ? ' hl-arb' : ' dim';
+          const jq = norm(m.team1).includes(q) || norm(m.team2).includes(q), arbitre = it.x.arb && norm(it.x.arb).includes(q);
+          cls += jq ? ' hl' : arbitre ? ' hl-arb' : ' dim';
         }
-        const w1 = done && m.winner === m.team1, w2 = done && m.winner === m.team2;
+        const w1 = joue && m.winner === m.team1, w2 = joue && m.winner === m.team2;
+        const btns = !lancer ? '' : it.fini
+          ? (etats[it.k] ? `<button class="tm-btn" onclick="setEtat('${it.k}', null)">↺ remettre à venir</button>` : '')
+          : it.enCours
+            ? `<button class="tm-btn ok" onclick="setEtat('${it.k}', 'termine')">✓ Fini</button><button class="tm-btn" onclick="setEtat('${it.k}', null)">↺</button>`
+            : `<button class="tm-btn go" onclick="setEtat('${it.k}', 'en_cours')">▶ Lancer</button>`;
         return `<div class="tm ${cls}">
-          <div class="tm-h"><span>${k}. ${esc(x.titre)}</span><span class="tm-g ${r.g}">${r.g === 'm' ? 'M' : 'F'}</span></div>
-          <div class="tm-t${w1 ? ' win' : ''}"><span>${nom(m.team1)}</span><b>${done ? m.score1 : ''}</b></div>
-          <div class="tm-t${w2 ? ' win' : ''}"><span>${nom(m.team2)}</span><b>${done ? m.score2 : ''}</b></div>
-          ${x.arb ? `<div class="tm-arb">Arbitrage : ${nom(x.arb)}</div>` : ''}
+          ${cls.startsWith('live') ? '<div class="tm-tag live">● En cours</div>' : cls.startsWith('next') ? '<div class="tm-tag next">Prochaine rencontre · préparez-vous</div>' : ''}
+          <div class="tm-h"><span>${k}. ${esc(it.x.titre)}</span><span class="tm-g ${r.g}">${r.g === 'm' ? 'M' : 'F'}</span></div>
+          <div class="tm-t${w1 ? ' win' : ''}"><span>${nom(m.team1)}</span><b>${joue ? m.score1 : ''}</b></div>
+          <div class="tm-t${w2 ? ' win' : ''}"><span>${nom(m.team2)}</span><b>${joue ? m.score2 : ''}</b></div>
+          ${it.x.arb ? `<div class="tm-arb">Arbitrage : ${nom(it.x.arb)}</div>` : ''}
+          ${btns ? `<div class="tm-btns">${btns}</div>` : ''}
         </div>`;
       }).join('');
       return `<div class="terr-col"><h4>Terrain ${t.num}</h4>${items}</div>`;
     }).join('')}</div></div>`).join('') || '<div class="empty-state">Aucun match pour cette sélection.</div>';
+}
+// ======================== MODE APERÇU (admin) ========================
+// Joue le tournoi avec des scores fictifs, créneau par créneau (un créneau = un match sur chaque terrain),
+// dans l'ordre des feuilles par terrain. Rien n'est enregistré ; tous les onglets suivent l'aperçu.
+let APERCU = null;           // nombre de créneaux joués, ou null quand l'aperçu est fermé
+let APERCU_ETATS = {};       // dans l'aperçu : le créneau suivant est « en cours »
+const APERCU_SESS = [['t1', '1re phase'], ['t2', '2e phase'], ['fin', 'Phase finale · matin'], ['fin2', 'Finales · après-midi']];
+function apercuCreneaux() {
+  const out = [];
+  APERCU_SESS.forEach(([key]) => {
+    const sess = STRUCT.sessions[key] || [];
+    const cols = sess.flatMap(x => x.terrains.map(t => t.rows.filter(r => !r.label)));
+    const max = Math.max(0, ...cols.map(c => c.length));
+    for (let i = 0; i < max; i++) out.push({ key, slots: cols.map(c => c[i]).filter(Boolean) });
+  });
+  return out;
+}
+function apercuHash(n) { n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
+function apercuData(nb) {
+  const base = freshData();
+  // on repart d'un tournoi vierge : aucun score, finales vides
+  ['masculine', 'feminine'].forEach(g => base[g].t1_pools.forEach(p => p.matches.forEach(m => { m.score1 = m.score2 = null; m.winner = null; })));
+  [base.final_m, base.final_f].forEach(arr => arr.forEach(m => { m.team1 = ''; m.team2 = ''; m.score1 = m.score2 = null; m.winner = null; }));
+  const BASE0 = JSON.stringify(base);
+  const scores = [];
+  let data = JSON.parse(BASE0); applyScores(data, scores);
+  const cr = apercuCreneaux().slice(0, nb);
+  let k = 0;
+  cr.forEach(c => {
+    c.slots.forEach(slot => {
+      const x = terrMatchIn(data, slot); k++;
+      if (!x || isPH(x.m.team1) || isPH(x.m.team2)) return;
+      const h = apercuHash(k), perd = 12 + Math.floor(apercuHash(k + 7777) * 12);
+      const [s1, s2] = h < 0.5 ? [25, perd] : [perd, 25];
+      const gk = slot.g === 'm' ? 'masculine' : 'feminine';
+      if (slot.n) scores.push({ gender: gk, tour: 'finale', pool_name: 'finale', match_idx: slot.n - 1, score1: s1, score2: s2, team1: x.m.team1, team2: x.m.team2 });
+      else scores.push({ gender: gk, tour: slot.t, pool_name: data[gk][slot.t + '_pools'][slot.p].pool_name, match_idx: slot.m, score1: s1, score2: s2, team1: x.m.team1, team2: x.m.team2 });
+    });
+    // après chaque créneau : recalcul complet (les qualifiés prennent leur place)
+    data = JSON.parse(BASE0); applyScores(data, scores);
+  });
+  return data;
+}
+function terrMatchIn(data, slot) { const keep = DATA; DATA = data; try { return terrMatch(slot); } finally { DATA = keep; } }
+function apercuInit() {
+  const box = document.getElementById('apercu-box');
+  if (!box) return;
+  box.hidden = !adminLoggedIn || ADMIN_ROLE === 'orga' || typeof STRUCT === 'undefined';
+  if (box.hidden) return;
+  const cr = apercuCreneaux(), sel = document.getElementById('apercu-etape');
+  const opts = [['', '— Vraies données (pas d\'aperçu) —'], [0, 'Début du tournoi (aucun score)']];
+  APERCU_SESS.forEach(([key, lib]) => {
+    const deb = cr.findIndex(c => c.key === key), n = cr.filter(c => c.key === key).length;
+    if (deb < 0) return;
+    opts.push([deb + Math.ceil(n / 2), lib + ' · à moitié'], [deb + n, lib + ' · terminée']);
+  });
+  sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+  apercuMaj();
+}
+function apercuMaj() {
+  const cr = apercuCreneaux(), on = APERCU != null;
+  document.getElementById('apercu-banner').hidden = !on;
+  document.getElementById('apercu-stop').hidden = !on;
+  const sel = document.getElementById('apercu-etape');
+  let libre = sel.querySelector('option[value="x"]');
+  if (!libre) { libre = document.createElement('option'); libre.value = 'x'; libre.hidden = true; sel.appendChild(libre); }
+  if (!on) sel.value = '';
+  else if ([...sel.options].some(o => o.value === String(APERCU))) sel.value = String(APERCU);
+  else { libre.textContent = 'Créneau ' + APERCU + ' sur ' + cr.length; sel.value = 'x'; }
+  let pos = '';
+  if (on) {
+    const c = cr[Math.max(0, APERCU - 1)];
+    const lib = APERCU === 0 ? 'aucun match joué' : APERCU_SESS.find(s => s[0] === c.key)[1] + ' · créneau ' + (cr.slice(0, APERCU).filter(x => x.key === c.key).length) + '/' + cr.filter(x => x.key === c.key).length + ' joué';
+    pos = `${APERCU}/${cr.length} créneaux · ${lib}`;
+  }
+  document.getElementById('apercu-pos').textContent = pos;
+  document.getElementById('apercu-banner-pos').textContent = on ? APERCU + '/' + cr.length : '';
+}
+function apercuApplique() {
+  DATA = apercuData(APERCU);
+  APERCU_ETATS = {};
+  const suivant = apercuCreneaux()[APERCU];
+  if (suivant) suivant.slots.forEach(sl => { const x = terrMatch(sl); if (x && !isPH(x.m.team1) && !isPH(x.m.team2)) APERCU_ETATS[slotKey(sl)] = 'en_cours'; });
+  TERR_SESSION = null;
+  renderAllPools(); renderClassement(); renderFinales(); renderT3(); renderTerrains();
+  apercuMaj();
+}
+function apercuEtape(v) { if (v === '') return apercuStop(); if (v === 'x') return; APERCU = parseInt(v, 10); apercuApplique(); }
+function apercuPas(d) {
+  const max = apercuCreneaux().length;
+  APERCU = Math.min(max, Math.max(0, (APERCU == null ? 0 : APERCU) + d));
+  apercuApplique();
+}
+async function apercuStop() {
+  APERCU = null;
+  DATA = freshData(); applyScores(DATA, await loadScoresFromDB());
+  TERR_SESSION = null;
+  renderAllPools(); renderClassement(); renderFinales(); renderT3(); renderTerrains();
+  apercuMaj();
 }
 
 // ======================== CLASSEMENT ========================
@@ -1915,17 +2101,26 @@ function closeAdminOnBg(e) { if (e.target === document.getElementById('admin-ove
 async function fetchRole(pwd) {
   try {
     const r = await sbRpc('admin_role', { pwd });
-    return r === 'full' || r === 'scores' ? r : '';
+    if (r === 'full' || r === 'scores') return r;
+    return await orgaRole(pwd);
   } catch(e) {
+    const o = await orgaRole(pwd); if (o) return o;
     // Ancienne base sans la fonction admin_role : seul l'accès complet existe
     return (await sbRpc('check_admin', { pwd })) === true ? 'full' : '';
   }
 }
 
+// Accès organisateur (gymnases) : lancer les matchs dans l'onglet Terrains, rien d'autre
+async function orgaRole(pwd) {
+  try { return (await sbRpc('tip_orga_ok', { pwd })) === true ? 'orga' : ''; } catch(e) { return ''; }
+}
 function applyRole() {
-  const full = ADMIN_ROLE === 'full';
-  document.querySelectorAll('.admin-tab').forEach(t => { t.hidden = !full && t.dataset.pane !== 'scores'; });
-  document.getElementById('admin-role-lbl').textContent = full ? '✓ Connecté · accès complet' : '✓ Connecté · saisie des résultats';
+  const full = ADMIN_ROLE === 'full', orga = ADMIN_ROLE === 'orga';
+  document.querySelectorAll('.admin-tab').forEach(t => { t.hidden = orga || (!full && t.dataset.pane !== 'scores'); });
+  document.getElementById('admin-role-lbl').textContent = full ? '✓ Connecté · accès complet' : orga ? '✓ Connecté · organisateur (lancement des matchs)' : '✓ Connecté · saisie des résultats';
+  document.getElementById('orga-note').hidden = !orga;
+  document.querySelectorAll('.admin-pane').forEach(p => { if (orga) p.classList.remove('active'); });
+  if (orga) return;
   if (!full) showAdminPane('scores');
 }
 
@@ -1937,6 +2132,9 @@ function showAdminForm() {
   applyRole();
   updateTourOptions();
   applyMode();
+  apercuInit();
+  renderTerrains();
+  if (ADMIN_ROLE === 'orga') { closeAdmin(); showTab('terrains'); }
 }
 
 async function doLogin() {
@@ -1969,6 +2167,8 @@ function doLogout() {
   document.getElementById('admin-toggle-btn').classList.remove('active');
   closeAdmin();
   applyMode();
+  if (APERCU != null) apercuStop();
+  apercuInit();
 }
 
 function updateTourOptions() { updatePoolOptions(); }
@@ -2044,6 +2244,7 @@ async function saveScore() {
 
   const { match, pool, poolIdx, matchIdx, t3bracket, matchNum } = getSelectedMatch();
   const gKey = gender === 'm' ? 'masculine' : 'feminine';
+  if (APERCU != null) { alert('Tu es en mode aperçu (scores fictifs). Quitte l\'aperçu pour saisir un vrai score.'); return; }
   if (!match || isPH(match.team1) || isPH(match.team2)) { alert('Les équipes de ce match ne sont pas encore connues : il faut d\'abord terminer les poules dont elles dépendent.'); return; }
 
   // Show saving indicator
@@ -2093,6 +2294,7 @@ async function saveScore() {
 
 
 async function deleteScore() {
+  if (APERCU != null) { alert('Tu es en mode aperçu (scores fictifs). Quitte l\'aperçu pour modifier un vrai score.'); return; }
   const gender = document.getElementById('f-gender').value;
   const tour = document.getElementById('f-tour').value;
   const gKey = gender === 'm' ? 'masculine' : 'feminine';
@@ -2777,6 +2979,17 @@ async function copyMails() {
   try { await navigator.clipboard.writeText(mails.join(', ')); showMsg('eq-msg', '✓ ' + mails.length + ' adresse(s) copiée(s) (clubs et entraîneurs, selon les filtres). Colle-les en Cci dans ton mail.', true); }
   catch(e) { prompt('Copie ces adresses :', mails.join(', ')); }
 }
+async function saveOrgaPwd() {
+  const v = document.getElementById('set-orga-pwd').value.trim();
+  if (v.length < 6) { showMsg('site-msg', 'Mot de passe trop court (6 caractères minimum).', false); return; }
+  try { await sbRpc('tip_set_orga_pwd', { pwd: ADMIN_PWD, nouveau: v }); document.getElementById('set-orga-pwd').value = ''; showMsg('site-msg', '✓ Mot de passe organisateur changé : « ' + v + ' »', true); }
+  catch(e) { showMsg('site-msg', 'Échec : ' + e.message + (/tip_set_orga_pwd/.test(e.message) ? ' (lance d\'abord le script SQL des terrains dans Supabase)' : ''), false); }
+}
+async function resetEtats() {
+  if (!confirm('Remettre tous les matchs « à venir » sur l\'onglet Terrains ?\n(Les scores ne sont pas touchés.)')) return;
+  try { await sbRpc('tip_reset_etats', { pwd: ADMIN_PWD }); ETATS = {}; renderTerrains(); showMsg('site-msg', '✓ Tous les matchs sont « à venir ».', true); }
+  catch(e) { showMsg('site-msg', 'Échec : ' + e.message, false); }
+}
 async function saveInscReglages() {
   const f = parseInt(document.getElementById('set-places-f').value, 10), m = parseInt(document.getElementById('set-places-m').value, 10);
   const d = document.getElementById('set-limite-2e').value;
@@ -3011,7 +3224,7 @@ async function init() {
     }
   } catch(e) {}
   applyMode();
-  showTab(defaultTab());
+  showTab(ADMIN_ROLE === 'orga' ? 'terrains' : defaultTab());
   loadArchives();
   // lien depuis l'Espace Comité (…/tip/#admin) : ouvrir directement l'administration
   if (location.hash === '#admin') { history.replaceState(null, '', location.pathname); toggleAdminPanel(); }
@@ -3041,6 +3254,14 @@ async function init() {
   document.getElementById('f-tour').addEventListener('change', updatePoolOptions);
   document.getElementById('f-pool').addEventListener('change', updateMatchOptions);
   document.getElementById('f-match').addEventListener('change', updateScoreDisplay);
+
+  // États des terrains (gymnases) : toutes les 15 secondes, pour tout le monde
+  await loadEtats(); renderTerrains();
+  setInterval(async () => {
+    if (APERCU != null) return;
+    await loadEtats();
+    if (document.getElementById('tab-terrains').classList.contains('active')) renderTerrains();
+  }, 15000);
 
   // Auto-refresh every 30 seconds for spectators
   setInterval(async () => {
