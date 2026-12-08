@@ -3,7 +3,7 @@ sys.path.insert(0,'/home/claude/scripts')
 import resolve as R
 from openpyxl.utils import column_index_from_string, get_column_letter
 WB=R.WB
-XL = xlrd.open_workbook(sys.argv[2] if len(sys.argv)>2 else '/home/claude/work/TIP2026.xls')
+XL = xlrd.open_workbook(sys.argv[2] if len(sys.argv)>2 else '/home/claude/work/TIP2026.xls', formatting_info=True)
 ORDER4 = [(0,3),(1,2),(1,3),(2,0),(3,2),(0,1)]
 ORDER3 = [(0,2),(1,0),(2,1)]
 def order(t,p): return ORDER4 if (t=='t1' or p>=8) else ORDER3
@@ -145,7 +145,12 @@ for sh in [n for n in XL.sheet_names() if n.startswith('AFF Finale')]:
             n = int(m.group(1)) if m else (60 if v.upper()=='FINALE' else None)
             if not n: continue
             k=seen.get(n,0); seen[n]=k+1
-            rows.append({'g':'m' if k==0 else 'f','n':n,'genre_devine':True})
+            # couleur de la case : rose = filles, bleu = garçons (sinon : 1re occurrence = garçons)
+            xf=XL.xf_list[s.cell_xf_index(rr,c)]; rgb=XL.colour_map.get(xf.background.pattern_colour_index) or (255,255,255)
+            if rgb[0]>rgb[2] and rgb[1]<200: g='f'
+            elif rgb[2]>rgb[0] or (rgb[2]==255 and rgb[0]<255): g='m'
+            else: g='m' if k==0 else 'f'
+            rows.append({'g':g,'n':n})
         terrains.append({'num':num,'rows':rows})
     SESS['fin2'].append({'salle':salle,'sheet':sh,'terrains':terrains})
 print('fin2', {n:k for n,k in sorted(seen.items())})
