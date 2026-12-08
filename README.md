@@ -8,3 +8,13 @@ En ligne : https://volley83.github.io/tip/
 - Les informations de l'édition à venir se modifient en haut du script, dans le bloc « ÉDITION À VENIR ».
 - `dossier-tip.pdf` (facultatif) : s'il est présent, le bouton « Dossier complet (PDF) » apparaît sur la présentation.
 - `i18n.js` : traductions du site (anglais, italien, espagnol, portugais). Lien direct vers une langue : `?lang=it`, `?lang=es`, `?lang=en`, `?lang=pt`. Les dates du bloc « ÉDITION À VENIR » sont traduites automatiquement ; un texte modifié dans index.html doit aussi l'être dans i18n.js.
+
+## Déroulement automatique et affichage par terrain (décembre 2026)
+
+- `STRUCT` (dans index.html, juste après `BASE_DATA`) est généré depuis le fichier Excel du tournoi par `outils/build_struct.py` (avec `outils/resolve.py`) :
+  poules du 1er tour, origine de chaque place du 2e tour (rang dans une poule du 1er tour ou n-ième meilleur 3e), origine des matchs du 1er tour de la phase finale, et ordre des matchs par terrain (feuilles T1…, T2…, T3…, AFF Finale…).
+  `TIP_XLSX=fichier.xlsx python3 outils/build_struct.py struct.json fichier.xls` (convertir d'abord le .xls en .xlsx avec LibreOffice pour lire les formules).
+- Les scores du 1er tour sont maintenant saisis dans l'admin comme les autres. Dès qu'une poule du 1er tour est terminée, ses équipes prennent leur place dans les poules du 2e tour ; les meilleurs 3es sont placés quand toutes les poules sont terminées. Même chose du 2e tour vers la phase finale.
+- Égalité parfaite entre 3es : ordre de l'Excel, ou bouton ⇅ dans « meilleurs 3es » (réglage `departage_b3`).
+- Onglet « Terrains » : ordre des matchs par salle et par terrain, vert = terminé, orange = prochain match, recherche d'une équipe (matchs et arbitrages).
+- Vérifié sur 2026 : la composition calculée du 2e tour et du 1er tour des finales est identique à celle de l'Excel.
