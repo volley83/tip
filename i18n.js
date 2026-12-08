@@ -129,7 +129,7 @@ en: {
       The form will appear here on that date. Places are limited: save the date!<br>
       Selection team or group of clubs? <a href="#" onclick="showTab('candidature');return false" style="color:var(--accent)">Selection team applications</a> are open now.`,
   i_closed: `<strong>Registration is closed.</strong><br>To join the waiting list: <a href="mailto:contact@volley83.fr" style="color:var(--accent)">contact@volley83.fr</a>`,
-  i_steps: `<div class="step"><span class="step-n">1</span>Fill in the whole registration form (it is in French: your browser can translate it).</div>
+  i_steps: `<div class="step"><span class="step-n">1</span>Fill in the whole registration form below.</div>
       <div class="step"><span class="step-n">2</span>Pay the entry fee (<span data-cfg="prixTxt"></span> per team) using the link given at the end of the form.</div>
       <div class="step"><span class="step-n">3</span>Your registration is confirmed once payment is received.</div>`,
   i_lead: `Until <strong data-cfg="dateLimiteClubs"></strong>, only one team per gender and per club. Selection teams or groups of clubs: register here too, once your <a href="#" onclick="showTab('candidature');return false" style="color:var(--accent)">application</a> has been accepted.`,
@@ -174,6 +174,29 @@ en: {
   js_c_err_fields: 'Please fill in the fields in red.',
   js_c_err_team: 'Please enter at least one team (boys or girls).',
   js_c_err_ok: 'Please tick the box to confirm you have read the special rules.',
+  i_rules: `<h3>📋 Good to know</h3>
+          <ul>
+            <li>One team = 2 players + 2 substitutes maximum, born in <strong data-cfg="naissance"></strong> or later, and 1 coach.</li>
+            <li>Until <strong data-cfg="dateLimiteClubs"></strong>, <strong>only one team per club and per tournament</strong> (girls / boys). A 2nd team is put on the waiting list.</li>
+            <li>Entry fee: <strong data-cfg="prixTxt"></strong> per team. <strong>Registration is confirmed once payment is received.</strong></li>
+            <li>Places are limited: a team registering when the tournament is full goes on the waiting list.</li>
+          </ul>`,
+  i_lg1: 'The club', i_l_type: 'You are registering <span class="req">*</span>', i_o_club: 'A club team', i_o_sel: 'A selection team or group of clubs (accepted application)',
+  i_l_club: 'Full name of the club <span class="req">*</span>', i_ph_club: 'e.g. Volley Club Genève', i_l_ville: 'Town <span class="req">*</span>', i_l_pays: 'Country <span class="req">*</span>', i_l_mail: 'Club email <span class="req">*</span>',
+  i_lg_f: 'Girls\' tournament', i_lg_m: 'Boys\' tournament', i_l_eq_f: 'Number of teams <span class="req">*</span>', i_l_eq_m: 'Number of teams <span class="req">*</span>',
+  i_h_eq: 'Until <b data-cfg="dateLimiteClubs"></b>, <b>the 2nd team is put on the waiting list</b>. It will be confirmed if places remain after that date: do not pay for it before our confirmation.', i_o_2: '2 (the 2nd on the waiting list)', i_l_candmail: 'Email given in your application <span class="req">*</span>', i_h_candmail: 'Only for selection teams and groups of clubs whose application has been accepted by the Committee. Use the contact email of the application.', js_i_sel_ko: 'Registration refused: no accepted application matches this email. Only selection teams and groups of clubs approved by the Committee can register. Check the email used for the application, or register a club team.', js_i_sel_trop: 'The number of teams exceeds your accepted application. To add more, write to contact@volley83.fr.',
+  i_l_joueurs_f: 'Number of players (approx.)', i_l_joueurs_m: 'Number of players (approx.)',
+  i_l_ent: 'Coach\'s full name <span class="req">*</span>', i_l_entm: 'Coach\'s email <span class="req">*</span>', i_l_entt: 'Coach\'s mobile <span class="req">*</span>',
+  i_h_ent: 'All tournament information (schedule, pools, results) will be sent to the coach.',
+  i_lg_com: 'Comment', i_l_com: 'Anything to add? (optional)',
+  i_ok: 'I understand that registration is only confirmed once the entry fee (<span data-cfg="prixTxt"></span> per team) has been paid. <span class="req" style="color:var(--accent)">*</span>',
+  i_submit: 'Send registration',
+  js_i_tab_f: 'Girls\' tournament', js_i_tab_m: 'Boys\' tournament', js_i_rest: '{n} place(s) available', js_i_full: 'full, registration on the waiting list',
+  js_i_err_team: 'Please register at least one team (girls\' or boys\' tournament).', js_i_err_ok: 'Please tick the box about payment.',
+  js_i_fail: 'Sending failed. Please try again in a moment or write to contact@volley83.fr.', js_i_submit: 'Send registration',
+  js_i_st_ok: 'Registered · awaiting payment', js_i_st_wait: 'Waiting list', js_i_ok_h: '✓ Registration received, thank you!', js_i_team_n: 'team {n}',
+  js_i_ok_pay: 'To confirm your registration, please pay the entry fee: <b>{prix} per team</b>, i.e. <b>{total}</b>.', js_i_pay: '💳 Pay the entry fee online ↗',
+  js_i_ok_wait: 'Teams on the waiting list should not pay yet: we will contact you as soon as a place becomes available.', js_i_ok_mail: 'Any question: contact@volley83.fr', js_i_again: 'Register another club',
   js_c_sending: 'Sending…', js_c_submit: 'Send application',
   js_c_ok: '✓ Application received, thank you! We review every request and will reply {date} to {mail}.',
   js_c_fail: 'Sending failed. Please try again in a moment or email us at contact@volley83.fr.',
@@ -278,7 +301,7 @@ it: {
       Il modulo comparirà qui in quella data. I posti sono limitati: segnatevi la data!<br>
       Squadra di selezione o raggruppamento di club? La <a href="#" onclick="showTab('candidature');return false" style="color:var(--accent)">candidatura delle selezioni</a> è già aperta.`,
   i_closed: `<strong>Le iscrizioni sono chiuse.</strong><br>Per entrare in lista d'attesa: <a href="mailto:contact@volley83.fr" style="color:var(--accent)">contact@volley83.fr</a>`,
-  i_steps: `<div class="step"><span class="step-n">1</span>Compilate tutto il modulo d'iscrizione (è in francese: il browser può tradurlo).</div>
+  i_steps: `<div class="step"><span class="step-n">1</span>Compilate tutto il modulo d'iscrizione qui sotto.</div>
       <div class="step"><span class="step-n">2</span>Pagate la quota (<span data-cfg="prixTxt"></span> per squadra) tramite il link indicato alla fine del modulo.</div>
       <div class="step"><span class="step-n">3</span>L'iscrizione è confermata alla ricezione del pagamento.</div>`,
   i_lead: `Fino al <strong data-cfg="dateLimiteClubs"></strong>, una sola squadra per sesso e per club. Selezioni o raggruppamenti di club: iscrivetevi qui anche voi, una volta accettata la vostra <a href="#" onclick="showTab('candidature');return false" style="color:var(--accent)">candidatura</a>.`,
@@ -323,6 +346,29 @@ it: {
   js_c_err_fields: 'Compilate i campi in rosso.',
   js_c_err_team: 'Indicate almeno una squadra (maschile o femminile).',
   js_c_err_ok: 'Spuntate la casella di presa visione del regolamento particolare.',
+  i_rules: `<h3>📋 Da sapere</h3>
+          <ul>
+            <li>Una squadra = 2 giocatori + 2 riserve al massimo, nati nel <strong data-cfg="naissance"></strong> o dopo, e 1 allenatore.</li>
+            <li>Fino al <strong data-cfg="dateLimiteClubs"></strong>, <strong>una sola squadra per club e per torneo</strong> (femminile / maschile). Una 2ª squadra viene messa in lista d'attesa.</li>
+            <li>Quota d'iscrizione: <strong data-cfg="prixTxt"></strong> per squadra. <strong>L'iscrizione è confermata al ricevimento del pagamento.</strong></li>
+            <li>I posti sono limitati: una squadra che si iscrive a torneo completo va in lista d'attesa.</li>
+          </ul>`,
+  i_lg1: 'Il club', i_l_type: 'Iscrivete <span class="req">*</span>', i_o_club: 'Una squadra di club', i_o_sel: 'Una selezione o un raggruppamento di club (candidatura accettata)',
+  i_l_club: 'Nome completo del club <span class="req">*</span>', i_ph_club: 'es. Pallavolo Sanremo', i_l_ville: 'Città <span class="req">*</span>', i_l_pays: 'Paese <span class="req">*</span>', i_l_mail: 'E-mail del club <span class="req">*</span>',
+  i_lg_f: 'Torneo femminile', i_lg_m: 'Torneo maschile', i_l_eq_f: 'Numero di squadre <span class="req">*</span>', i_l_eq_m: 'Numero di squadre <span class="req">*</span>',
+  i_h_eq: 'Fino al <b data-cfg="dateLimiteClubs"></b>, <b>la 2ª squadra viene messa in lista d\'attesa</b>. Sarà confermata se restano posti liberi dopo questa data: non pagatela prima della nostra conferma.', i_o_2: '2 (la 2ª in lista d\'attesa)', i_l_candmail: 'E-mail indicata nella candidatura <span class="req">*</span>', i_h_candmail: 'Riservato alle selezioni e ai raggruppamenti la cui candidatura è stata accettata dal Comitato. Usate l\'e-mail del referente della candidatura.', js_i_sel_ko: 'Iscrizione rifiutata: nessuna candidatura accettata corrisponde a questa e-mail. Solo le selezioni e i raggruppamenti approvati dal Comitato possono iscriversi. Verificate l\'e-mail usata per la candidatura, oppure iscrivete una squadra di club.', js_i_sel_trop: 'Il numero di squadre supera quello della candidatura accettata. Per aggiungerne, scriveteci a contact@volley83.fr.',
+  i_l_joueurs_f: 'Numero di giocatrici (circa)', i_l_joueurs_m: 'Numero di giocatori (circa)',
+  i_l_ent: 'Nome e cognome dell\'allenatore <span class="req">*</span>', i_l_entm: 'E-mail dell\'allenatore <span class="req">*</span>', i_l_entt: 'Cellulare dell\'allenatore <span class="req">*</span>',
+  i_h_ent: 'Tutte le informazioni del torneo (orari, gironi, risultati) gli saranno inviate.',
+  i_lg_com: 'Commento', i_l_com: 'Una precisazione? (facoltativo)',
+  i_ok: 'Ho preso nota che l\'iscrizione è confermata solo al ricevimento del pagamento della quota (<span data-cfg="prixTxt"></span> per squadra). <span class="req" style="color:var(--accent)">*</span>',
+  i_submit: 'Invia l\'iscrizione',
+  js_i_tab_f: 'Torneo femminile', js_i_tab_m: 'Torneo maschile', js_i_rest: '{n} posto/i disponibile/i', js_i_full: 'completo, iscrizione in lista d\'attesa',
+  js_i_err_team: 'Indicate almeno una squadra (torneo femminile o maschile).', js_i_err_ok: 'Selezionate la casella relativa al pagamento.',
+  js_i_fail: 'L\'invio non è riuscito. Riprovate tra un momento o scriveteci a contact@volley83.fr.', js_i_submit: 'Invia l\'iscrizione',
+  js_i_st_ok: 'Iscritta · in attesa del pagamento', js_i_st_wait: 'Lista d\'attesa', js_i_ok_h: '✓ Iscrizione ricevuta, grazie!', js_i_team_n: 'squadra {n}',
+  js_i_ok_pay: 'Per confermare l\'iscrizione, pagate la quota: <b>{prix} per squadra</b>, cioè <b>{total}</b>.', js_i_pay: '💳 Pagare la quota online ↗',
+  js_i_ok_wait: 'Le squadre in lista d\'attesa non devono ancora pagare: vi contatteremo appena si libera un posto.', js_i_ok_mail: 'Per qualsiasi domanda: contact@volley83.fr', js_i_again: 'Iscrivere un altro club',
   js_c_sending: 'Invio in corso…', js_c_submit: 'Invia la candidatura',
   js_c_ok: '✓ Candidatura ricevuta, grazie! Esaminiamo tutte le richieste e risponderemo {date} all\'indirizzo {mail}.',
   js_c_fail: 'L\'invio non è riuscito. Riprovate tra poco o scriveteci a contact@volley83.fr.',
@@ -427,7 +473,7 @@ es: {
       El formulario aparecerá aquí en esa fecha. Las plazas son limitadas: ¡apunten la fecha!<br>
       ¿Selección o agrupación de clubes? La <a href="#" onclick="showTab('candidature');return false" style="color:var(--accent)">candidatura de selecciones</a> ya está abierta.`,
   i_closed: `<strong>Las inscripciones están cerradas.</strong><br>Para entrar en la lista de espera: <a href="mailto:contact@volley83.fr" style="color:var(--accent)">contact@volley83.fr</a>`,
-  i_steps: `<div class="step"><span class="step-n">1</span>Rellenen todo el formulario de inscripción (está en francés: su navegador puede traducirlo).</div>
+  i_steps: `<div class="step"><span class="step-n">1</span>Rellenen todo el formulario de inscripción de abajo.</div>
       <div class="step"><span class="step-n">2</span>Paguen la cuota (<span data-cfg="prixTxt"></span> por equipo) con el enlace indicado al final del formulario.</div>
       <div class="step"><span class="step-n">3</span>La inscripción queda validada al recibir el pago.</div>`,
   i_lead: `Hasta el <strong data-cfg="dateLimiteClubs"></strong>, un solo equipo por sexo y por club. Selecciones o agrupaciones de clubes: inscríbanse aquí también, una vez aceptada su <a href="#" onclick="showTab('candidature');return false" style="color:var(--accent)">candidatura</a>.`,
@@ -472,6 +518,29 @@ es: {
   js_c_err_fields: 'Rellenen los campos en rojo.',
   js_c_err_team: 'Indiquen al menos un equipo (masculino o femenino).',
   js_c_err_ok: 'Marquen la casilla para confirmar que han leído el reglamento particular.',
+  i_rules: `<h3>📋 A tener en cuenta</h3>
+          <ul>
+            <li>Un equipo = 2 jugadores + 2 suplentes como máximo, nacidos en <strong data-cfg="naissance"></strong> o después, y 1 entrenador.</li>
+            <li>Hasta el <strong data-cfg="dateLimiteClubs"></strong>, <strong>un solo equipo por club y por torneo</strong> (femenino / masculino). Un 2.º equipo queda en lista de espera.</li>
+            <li>Cuota de inscripción: <strong data-cfg="prixTxt"></strong> por equipo. <strong>La inscripción se confirma al recibir el pago.</strong></li>
+            <li>Las plazas son limitadas: un equipo que se inscribe con el torneo completo pasa a la lista de espera.</li>
+          </ul>`,
+  i_lg1: 'El club', i_l_type: 'Inscriben <span class="req">*</span>', i_o_club: 'Un equipo de club', i_o_sel: 'Una selección o agrupación de clubes (candidatura aceptada)',
+  i_l_club: 'Nombre completo del club <span class="req">*</span>', i_ph_club: 'ej. Club Voleibol Girona', i_l_ville: 'Ciudad <span class="req">*</span>', i_l_pays: 'País <span class="req">*</span>', i_l_mail: 'Correo electrónico del club <span class="req">*</span>',
+  i_lg_f: 'Torneo femenino', i_lg_m: 'Torneo masculino', i_l_eq_f: 'Número de equipos <span class="req">*</span>', i_l_eq_m: 'Número de equipos <span class="req">*</span>',
+  i_h_eq: 'Hasta el <b data-cfg="dateLimiteClubs"></b>, <b>el 2.º equipo queda en lista de espera</b>. Se confirmará si quedan plazas libres después de esa fecha: no lo paguen antes de nuestra confirmación.', i_o_2: '2 (el 2.º en lista de espera)', i_l_candmail: 'Correo indicado en su candidatura <span class="req">*</span>', i_h_candmail: 'Reservado a las selecciones y agrupaciones cuya candidatura ha sido aceptada por el Comité. Usen el correo del contacto de la candidatura.', js_i_sel_ko: 'Inscripción rechazada: ninguna candidatura aceptada corresponde a este correo. Solo las selecciones y agrupaciones validadas por el Comité pueden inscribirse. Comprueben el correo usado en la candidatura, o inscriban un equipo de club.', js_i_sel_trop: 'El número de equipos supera el de su candidatura aceptada. Para añadir más, escriban a contact@volley83.fr.',
+  i_l_joueurs_f: 'Número de jugadoras (aprox.)', i_l_joueurs_m: 'Número de jugadores (aprox.)',
+  i_l_ent: 'Nombre y apellidos del entrenador <span class="req">*</span>', i_l_entm: 'Correo del entrenador <span class="req">*</span>', i_l_entt: 'Móvil del entrenador <span class="req">*</span>',
+  i_h_ent: 'Toda la información del torneo (horarios, grupos, resultados) se le enviará.',
+  i_lg_com: 'Comentario', i_l_com: '¿Alguna precisión? (opcional)',
+  i_ok: 'Entiendo que la inscripción solo se confirma al recibir el pago de la cuota (<span data-cfg="prixTxt"></span> por equipo). <span class="req" style="color:var(--accent)">*</span>',
+  i_submit: 'Enviar la inscripción',
+  js_i_tab_f: 'Torneo femenino', js_i_tab_m: 'Torneo masculino', js_i_rest: '{n} plaza(s) disponible(s)', js_i_full: 'completo, inscripción en lista de espera',
+  js_i_err_team: 'Indiquen al menos un equipo (torneo femenino o masculino).', js_i_err_ok: 'Marquen la casilla sobre el pago.',
+  js_i_fail: 'El envío no ha funcionado. Inténtenlo de nuevo en un momento o escriban a contact@volley83.fr.', js_i_submit: 'Enviar la inscripción',
+  js_i_st_ok: 'Inscrito · pendiente de pago', js_i_st_wait: 'Lista de espera', js_i_ok_h: '✓ ¡Inscripción recibida, gracias!', js_i_team_n: 'equipo {n}',
+  js_i_ok_pay: 'Para confirmar la inscripción, paguen la cuota: <b>{prix} por equipo</b>, es decir <b>{total}</b>.', js_i_pay: '💳 Pagar la cuota en línea ↗',
+  js_i_ok_wait: 'Los equipos en lista de espera no deben pagar todavía: les contactaremos en cuanto quede una plaza libre.', js_i_ok_mail: 'Cualquier pregunta: contact@volley83.fr', js_i_again: 'Inscribir otro club',
   js_c_sending: 'Enviando…', js_c_submit: 'Enviar la candidatura',
   js_c_ok: '✓ ¡Candidatura recibida, gracias! Estudiamos todas las solicitudes y responderemos {date} a la dirección {mail}.',
   js_c_fail: 'El envío no ha funcionado. Vuelvan a intentarlo en un momento o escríbannos a contact@volley83.fr.',
@@ -576,7 +645,7 @@ pt: {
       O formulário aparecerá aqui nessa data. As vagas são limitadas: tomem nota da data!<br>
       Seleção ou agrupamento de clubes? A <a href="#" onclick="showTab('candidature');return false" style="color:var(--accent)">candidatura das seleções</a> já está aberta.`,
   i_closed: `<strong>As inscrições estão encerradas.</strong><br>Para entrar na lista de espera: <a href="mailto:contact@volley83.fr" style="color:var(--accent)">contact@volley83.fr</a>`,
-  i_steps: `<div class="step"><span class="step-n">1</span>Preencham todo o formulário de inscrição (está em francês: o vosso navegador pode traduzi-lo).</div>
+  i_steps: `<div class="step"><span class="step-n">1</span>Preencham todo o formulário de inscrição abaixo.</div>
       <div class="step"><span class="step-n">2</span>Paguem a taxa (<span data-cfg="prixTxt"></span> por equipa) através da ligação indicada no fim do formulário.</div>
       <div class="step"><span class="step-n">3</span>A inscrição fica validada após a receção do pagamento.</div>`,
   i_lead: `Até <strong data-cfg="dateLimiteClubs"></strong>, uma única equipa por género e por clube. Seleções ou agrupamentos de clubes: inscrevam-se também aqui, depois de aceite a vossa <a href="#" onclick="showTab('candidature');return false" style="color:var(--accent)">candidatura</a>.`,
@@ -621,6 +690,29 @@ pt: {
   js_c_err_fields: 'Preencham os campos a vermelho.',
   js_c_err_team: 'Indiquem pelo menos uma equipa (masculina ou feminina).',
   js_c_err_ok: 'Assinalem a caixa para confirmar que leram o regulamento particular.',
+  i_rules: `<h3>📋 Bom saber</h3>
+          <ul>
+            <li>Uma equipa = 2 jogadores + 2 suplentes no máximo, nascidos em <strong data-cfg="naissance"></strong> ou depois, e 1 treinador.</li>
+            <li>Até <strong data-cfg="dateLimiteClubs"></strong>, <strong>uma única equipa por clube e por torneio</strong> (feminino / masculino). Uma 2.ª equipa fica em lista de espera.</li>
+            <li>Taxa de inscrição: <strong data-cfg="prixTxt"></strong> por equipa. <strong>A inscrição é confirmada após receção do pagamento.</strong></li>
+            <li>As vagas são limitadas: uma equipa que se inscreve com o torneio completo fica em lista de espera.</li>
+          </ul>`,
+  i_lg1: 'O clube', i_l_type: 'Inscrevem <span class="req">*</span>', i_o_club: 'Uma equipa de clube', i_o_sel: 'Uma seleção ou agrupamento de clubes (candidatura aceite)',
+  i_l_club: 'Nome completo do clube <span class="req">*</span>', i_ph_club: 'ex. Clube de Voleibol do Porto', i_l_ville: 'Cidade <span class="req">*</span>', i_l_pays: 'País <span class="req">*</span>', i_l_mail: 'E-mail do clube <span class="req">*</span>',
+  i_lg_f: 'Torneio feminino', i_lg_m: 'Torneio masculino', i_l_eq_f: 'Número de equipas <span class="req">*</span>', i_l_eq_m: 'Número de equipas <span class="req">*</span>',
+  i_h_eq: 'Até <b data-cfg="dateLimiteClubs"></b>, <b>a 2.ª equipa fica em lista de espera</b>. Será confirmada se restarem vagas após essa data: não a paguem antes da nossa confirmação.', i_o_2: '2 (a 2.ª em lista de espera)', i_l_candmail: 'E-mail indicado na candidatura <span class="req">*</span>', i_h_candmail: 'Reservado às seleções e agrupamentos cuja candidatura foi aceite pelo Comité. Usem o e-mail do contacto da candidatura.', js_i_sel_ko: 'Inscrição recusada: nenhuma candidatura aceite corresponde a este e-mail. Só as seleções e agrupamentos validados pelo Comité se podem inscrever. Verifiquem o e-mail usado na candidatura, ou inscrevam uma equipa de clube.', js_i_sel_trop: 'O número de equipas excede o da vossa candidatura aceite. Para acrescentar, escrevam para contact@volley83.fr.',
+  i_l_joueurs_f: 'Número de jogadoras (aprox.)', i_l_joueurs_m: 'Número de jogadores (aprox.)',
+  i_l_ent: 'Nome completo do treinador <span class="req">*</span>', i_l_entm: 'E-mail do treinador <span class="req">*</span>', i_l_entt: 'Telemóvel do treinador <span class="req">*</span>',
+  i_h_ent: 'Todas as informações do torneio (horários, grupos, resultados) ser-lhe-ão enviadas.',
+  i_lg_com: 'Comentário', i_l_com: 'Alguma precisão? (facultativo)',
+  i_ok: 'Tomei nota de que a inscrição só é confirmada após o pagamento da taxa (<span data-cfg="prixTxt"></span> por equipa). <span class="req" style="color:var(--accent)">*</span>',
+  i_submit: 'Enviar a inscrição',
+  js_i_tab_f: 'Torneio feminino', js_i_tab_m: 'Torneio masculino', js_i_rest: '{n} vaga(s) disponível(eis)', js_i_full: 'completo, inscrição em lista de espera',
+  js_i_err_team: 'Indiquem pelo menos uma equipa (torneio feminino ou masculino).', js_i_err_ok: 'Assinalem a caixa relativa ao pagamento.',
+  js_i_fail: 'O envio não funcionou. Tentem novamente dentro de momentos ou escrevam para contact@volley83.fr.', js_i_submit: 'Enviar a inscrição',
+  js_i_st_ok: 'Inscrita · a aguardar pagamento', js_i_st_wait: 'Lista de espera', js_i_ok_h: '✓ Inscrição recebida, obrigado!', js_i_team_n: 'equipa {n}',
+  js_i_ok_pay: 'Para confirmar a inscrição, paguem a taxa: <b>{prix} por equipa</b>, ou seja <b>{total}</b>.', js_i_pay: '💳 Pagar a taxa online ↗',
+  js_i_ok_wait: 'As equipas em lista de espera ainda não devem pagar: entraremos em contacto assim que houver uma vaga.', js_i_ok_mail: 'Qualquer questão: contact@volley83.fr', js_i_again: 'Inscrever outro clube',
   js_c_sending: 'A enviar…', js_c_submit: 'Enviar a candidatura',
   js_c_ok: '✓ Candidatura recebida, obrigado! Analisamos todos os pedidos e responderemos {date} para o endereço {mail}.',
   js_c_fail: 'O envio falhou. Tentem novamente dentro de momentos ou escrevam-nos para contact@volley83.fr.',

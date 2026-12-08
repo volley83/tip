@@ -312,6 +312,18 @@
   .form-msg.err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.4); color: #fecaca; }
   .btn-submit { align-self: flex-start; }
   .btn-submit[disabled] { opacity: 0.6; cursor: wait; transform: none; }
+  .pub-form-wrap > #insc-form, .pub-form-wrap > #insc-done { grid-column: 2; grid-row: 1 / span 4; }
+  @media (max-width: 980px) { .pub-form-wrap > #insc-form, .pub-form-wrap > #insc-done { grid-column: 1; grid-row: auto; } }
+  .i-wait { display: flex; gap: 10px; align-items: flex-start; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.45); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.45; }
+  .insc-genre { border-top: 1px solid var(--border) !important; padding-top: 16px; }
+  .places-bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 18px; }
+  .places-bar .pl { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; font-size: 14px; }
+  .places-bar .pl b { color: var(--accent); }
+  .places-bar .pl.full b { color: #ef4444; }
+  .insc-done h3 { font-family: 'Barlow Condensed',sans-serif; font-size: 24px; color: var(--green); margin: 0; }
+  .insc-done .eq-line { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--navy); font-size: 14px; }
+  .insc-done .eq-st { font-weight: 700; color: var(--green); white-space: nowrap; }
+  .insc-done .eq-st.wait { color: var(--accent); }
   .gform-frame { width: 100%; height: 1400px; border: none; border-radius: 14px; background: #fff; display: block; }
   .gform-fallback { font-size: 13px; color: var(--text-muted); margin: 10px 0 18px; }
   .gform-fallback a { color: var(--accent); }
@@ -387,6 +399,11 @@
   .cand-detail select { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
   @media (max-width: 560px) { .cand-detail dl { grid-template-columns: 1fr; gap: 2px; } .cand-detail dt { margin-top: 8px; } }
   .cand-count { font-family: 'Bebas Neue',sans-serif; font-size: 40px; color: var(--accent); line-height: 1; }
+  .insc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .insc-stats .is-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .insc-stats .is-t { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
+  .eq-paye { font-size: 12px; display: flex; align-items: center; gap: 4px; color: var(--text-muted); }
+  .cand-item.eq-annulee { opacity: .55; }
   .cand-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
   .cand-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.45; }
   .cand-item .ci-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
@@ -458,6 +475,7 @@
 
         <div class="admin-tabs">
           <button class="admin-tab active" data-pane="site" onclick="showAdminPane('site')">Site</button>
+          <button class="admin-tab" data-pane="insc" onclick="showAdminPane('insc')">Inscriptions</button>
           <button class="admin-tab" data-pane="cand" onclick="showAdminPane('cand')">Candidatures</button>
           <button class="admin-tab" data-pane="arch" onclick="showAdminPane('arch')">Archives</button>
           <button class="admin-tab" data-pane="scores" onclick="showAdminPane('scores')">Scores</button>
@@ -474,7 +492,7 @@
             <label class="switch"><input type="checkbox" id="set-candidatures" onchange="saveSetting('candidatures_ouvertes', this.checked)"><span class="slider"></span></label>
           </div>
           <div class="form-group">
-            <label>Inscriptions (Google Form)</label>
+            <label>Inscriptions des clubs</label>
             <select id="set-insc-clubs" onchange="saveSetting('inscriptions_clubs', this.value)">
               <option value="auto" id="opt-insc-auto">Automatique (ouverture à la date prévue)</option>
               <option value="ouvertes">Ouvertes maintenant</option>
@@ -482,13 +500,31 @@
             </select>
             <span class="admin-note" id="insc-state-note"></span>
           </div>
-          <div class="form-group">
-            <label>Lien du Google Form d'inscription des clubs</label>
-            <input type="text" id="set-gform" placeholder="https://docs.google.com/forms/d/e/…/viewform">
-            <span class="admin-note">Colle l'adresse complète du formulaire (Google Forms › Envoyer › icône lien, en décochant « Raccourcir l'URL »). Les liens courts forms.gle ne peuvent pas s'afficher dans la page, seulement en bouton.</span>
-            <div class="admin-row-btns"><button class="btn-sm green" onclick="saveSetting('gform_url', document.getElementById('set-gform').value.trim())">Enregistrer le lien</button></div>
+          <div class="form-row">
+            <div class="form-group"><label>Places · tournoi féminin</label><input type="number" id="set-places-f" min="0" max="200"></div>
+            <div class="form-group"><label>Places · tournoi masculin</label><input type="number" id="set-places-m" min="0" max="200"></div>
           </div>
+          <div class="form-group"><label>Fin de la règle « 1 équipe par club et par tableau »</label><input type="date" id="set-limite-2e">
+            <span class="admin-note">Avant cette date, la 2e équipe d'un club part automatiquement en liste d'attente. Au-delà du nombre de places, toute nouvelle équipe part en liste d'attente.</span>
+            <div class="admin-row-btns"><button class="btn-sm green" onclick="saveInscReglages()">Enregistrer places et date</button></div></div>
           <div class="admin-msg" id="site-msg"></div>
+        </div>
+
+        <!-- ===== PANNEAU INSCRIPTIONS DES CLUBS ===== -->
+        <div class="admin-pane" id="pane-insc">
+          <div class="insc-stats" id="insc-stats"></div>
+          <div class="admin-row-btns" style="flex-wrap:wrap">
+            <button class="btn-sm" onclick="loadEquipes()">↻ Actualiser</button>
+            <button class="btn-sm green" onclick="exportEquipes()">⬇ Exporter pour Excel</button>
+            <button class="btn-sm" onclick="copyMails()">📋 Copier les mails</button>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Tableau</label><select id="eq-filtre-g" onchange="renderEquipes()"><option value="">Tous</option><option value="f">Féminin</option><option value="m">Masculin</option></select></div>
+            <div class="form-group"><label>Statut</label><select id="eq-filtre-s" onchange="renderEquipes()"><option value="">Tous (sauf annulées)</option><option>Inscrite</option><option>Liste d'attente</option><option>Annulée</option><option value="nonpaye">Inscrites non payées</option></select></div>
+          </div>
+          <div class="form-group"><input type="text" id="eq-search" placeholder="Rechercher un club, un entraîneur…" oninput="renderEquipes()"></div>
+          <div class="cand-list" id="eq-list"></div>
+          <div class="admin-msg" id="eq-msg"></div>
         </div>
 
         <!-- ===== PANNEAU CANDIDATURES ===== -->
@@ -727,8 +763,85 @@
 
     <div id="insc-open">
       <p class="pub-lead" data-i18n="i_lead">Jusqu'au <strong data-cfg="dateLimiteClubs"></strong>, une seule équipe par sexe et par club. Équipes de sélection ou de regroupement de clubs : inscrivez-vous ici aussi, une fois votre <a href="#" onclick="showTab('candidature');return false" style="color:var(--accent)">candidature</a> acceptée.</p>
-      <p class="gform-fallback"><span data-i18n="i_gf1">Le formulaire ne s'affiche pas ?</span> <a id="gform-link" href="#" target="_blank" rel="noopener" data-i18n="i_gf2">Ouvrez-le dans un nouvel onglet ↗</a> · <span data-i18n="i_gf3">Formulaire déjà rempli ?</span> <a id="pay-link" href="#" target="_blank" rel="noopener" data-i18n="i_gf4">Payer l'engagement ↗</a></p>
-      <div id="gform-holder"></div>
+      <div class="places-bar" id="places-bar" hidden></div>
+      <div class="pub-form-wrap insc-wrap">
+        <div class="info-card" data-i18n="i_rules">
+          <h3>📋 Bon à savoir</h3>
+          <ul>
+            <li>Une équipe = 2 joueurs + 2 remplaçants au maximum, nés en <strong data-cfg="naissance"></strong> et après, et 1 entraîneur.</li>
+            <li>Jusqu'au <strong data-cfg="dateLimiteClubs"></strong>, <strong>une seule équipe par club et par tableau</strong> (féminin / masculin). Une 2e équipe est placée sur liste d'attente.</li>
+            <li>Engagement : <strong data-cfg="prixTxt"></strong> par équipe. <strong>L'inscription est validée à réception du paiement.</strong></li>
+            <li>Le nombre de places est limité : une équipe inscrite quand le tableau est complet passe sur liste d'attente.</li>
+          </ul>
+        </div>
+        <form class="pub-form" id="insc-form" translate="no" novalidate onsubmit="submitInscription(event)">
+          <fieldset>
+            <legend data-i18n="i_lg1">Le club</legend>
+            <div class="pf"><label for="i-type" data-i18n="i_l_type">Vous inscrivez <span class="req">*</span></label>
+              <select id="i-type" onchange="inscType()">
+                <option value="Club" data-i18n="i_o_club">Une équipe de club</option>
+                <option value="Sélection / regroupement" data-i18n="i_o_sel">Une sélection ou un regroupement de clubs (candidature acceptée)</option>
+              </select></div>
+            <div class="pf" id="i-sel-bloc" hidden><label for="i-candmail" data-i18n="i_l_candmail">Mail indiqué dans votre candidature <span class="req">*</span></label><input id="i-candmail" type="email" maxlength="150" autocomplete="email">
+              <span class="hint" data-i18n="i_h_candmail">Réservé aux sélections et regroupements dont la candidature a été acceptée par le Comité. Le mail doit être celui du contact de la candidature.</span></div>
+            <div class="pf"><label for="i-club" data-i18n="i_l_club">Nom du club en toutes lettres <span class="req">*</span></label><input id="i-club" maxlength="150" autocomplete="organization" placeholder="ex. Draguignan Var Volley-Ball" data-i18n-ph="i_ph_club"></div>
+            <div class="pf-row">
+              <div class="pf"><label for="i-ville" data-i18n="i_l_ville">Ville <span class="req">*</span></label><input id="i-ville" maxlength="100" autocomplete="address-level2"></div>
+              <div class="pf"><label for="i-pays" data-i18n="i_l_pays">Pays <span class="req">*</span></label><input id="i-pays" maxlength="60" value="France" autocomplete="country-name"></div>
+            </div>
+            <div class="pf"><label for="i-mail" data-i18n="i_l_mail">Mail du club <span class="req">*</span></label><input id="i-mail" type="email" maxlength="150" autocomplete="email"></div>
+          </fieldset>
+
+          <fieldset class="insc-genre" id="i-bloc-f">
+            <legend data-i18n="i_lg_f">Tournoi féminin</legend>
+            <div class="pf-row">
+              <div class="pf"><label for="i-eq-f" data-i18n="i_l_eq_f">Nombre d'équipes <span class="req">*</span></label>
+                <select id="i-eq-f" onchange="inscGenre('f')"><option value="0">0</option><option value="1">1</option><option value="2">2 (la 2e sur liste d'attente)</option><option value="3" class="i-sel-opt" hidden>3</option><option value="4" class="i-sel-opt" hidden>4</option></select></div>
+              <div class="pf i-dep-f" hidden><label for="i-j-f" data-i18n="i_l_joueurs_f">Nombre de joueuses (environ)</label>
+                <select id="i-j-f"><option value="">–</option><option>2</option><option>3</option><option>4</option></select></div>
+            </div>
+            <div class="i-wait" id="i-hint-f" hidden><span>⏳</span><span data-i18n="i_h_eq">Jusqu'au <b data-cfg="dateLimiteClubs"></b>, <b>la 2e équipe est placée sur liste d'attente</b>. Elle sera confirmée si des places restent libres après cette date : ne la payez pas avant notre confirmation.</span></div>
+            <div class="i-dep-f" hidden>
+              <div class="pf"><label for="i-ent-f" data-i18n="i_l_ent">Nom et prénom de l'entraîneur <span class="req">*</span></label><input id="i-ent-f" maxlength="120" autocomplete="off"></div>
+              <div class="pf-row" style="margin-top:14px">
+                <div class="pf"><label for="i-entm-f" data-i18n="i_l_entm">Mail de l'entraîneur <span class="req">*</span></label><input id="i-entm-f" type="email" maxlength="150" autocomplete="off"></div>
+                <div class="pf"><label for="i-entt-f" data-i18n="i_l_entt">Portable de l'entraîneur <span class="req">*</span></label><input id="i-entt-f" type="tel" maxlength="30" autocomplete="off" placeholder="06 12 34 56 78" data-i18n-ph="c_ph_tel"></div>
+              </div>
+              <span class="hint" data-i18n="i_h_ent" style="display:block;margin-top:8px;font-size:12px;color:var(--text-muted)">Toutes les informations du tournoi (horaires, poules, résultats) lui seront envoyées.</span>
+            </div>
+          </fieldset>
+          <fieldset class="insc-genre" id="i-bloc-m">
+            <legend data-i18n="i_lg_m">Tournoi masculin</legend>
+            <div class="pf-row">
+              <div class="pf"><label for="i-eq-m" data-i18n="i_l_eq_m">Nombre d'équipes <span class="req">*</span></label>
+                <select id="i-eq-m" onchange="inscGenre('m')"><option value="0">0</option><option value="1">1</option><option value="2">2 (la 2e sur liste d'attente)</option><option value="3" class="i-sel-opt" hidden>3</option><option value="4" class="i-sel-opt" hidden>4</option></select></div>
+              <div class="pf i-dep-m" hidden><label for="i-j-m" data-i18n="i_l_joueurs_m">Nombre de joueurs (environ)</label>
+                <select id="i-j-m"><option value="">–</option><option>2</option><option>3</option><option>4</option></select></div>
+            </div>
+            <div class="i-wait" id="i-hint-m" hidden><span>⏳</span><span data-i18n="i_h_eq">Jusqu'au <b data-cfg="dateLimiteClubs"></b>, <b>la 2e équipe est placée sur liste d'attente</b>. Elle sera confirmée si des places restent libres après cette date : ne la payez pas avant notre confirmation.</span></div>
+            <div class="i-dep-m" hidden>
+              <div class="pf"><label for="i-ent-m" data-i18n="i_l_ent">Nom et prénom de l'entraîneur <span class="req">*</span></label><input id="i-ent-m" maxlength="120" autocomplete="off"></div>
+              <div class="pf-row" style="margin-top:14px">
+                <div class="pf"><label for="i-entm-m" data-i18n="i_l_entm">Mail de l'entraîneur <span class="req">*</span></label><input id="i-entm-m" type="email" maxlength="150" autocomplete="off"></div>
+                <div class="pf"><label for="i-entt-m" data-i18n="i_l_entt">Portable de l'entraîneur <span class="req">*</span></label><input id="i-entt-m" type="tel" maxlength="30" autocomplete="off" placeholder="06 12 34 56 78" data-i18n-ph="c_ph_tel"></div>
+              </div>
+              <span class="hint" data-i18n="i_h_ent" style="display:block;margin-top:8px;font-size:12px;color:var(--text-muted)">Toutes les informations du tournoi (horaires, poules, résultats) lui seront envoyées.</span>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend data-i18n="i_lg_com">Commentaire</legend>
+            <div class="pf"><label for="i-com" data-i18n="i_l_com">Une précision ? (facultatif)</label><textarea id="i-com" maxlength="2000" style="min-height:80px"></textarea></div>
+          </fieldset>
+
+          <label class="pf-check"><input type="checkbox" id="i-ok"><span data-i18n="i_ok">J'ai bien noté que l'inscription n'est validée qu'à réception du paiement de l'engagement (<span data-cfg="prixTxt"></span> par équipe). <span class="req" style="color:var(--accent)">*</span></span></label>
+          <div class="hp-field" aria-hidden="true"><label>Ne pas remplir<input id="i-website" tabindex="-1" autocomplete="off"></label></div>
+
+          <div class="form-msg" id="insc-form-msg"></div>
+          <button type="submit" class="btn-cta primary btn-submit" id="insc-submit" data-i18n="i_submit">Envoyer l'inscription</button>
+        </form>
+        <div class="pub-form insc-done" id="insc-done" hidden></div>
+      </div>
     </div>
   </div>
 
@@ -993,7 +1106,8 @@ let SETTINGS = {
   inscriptions_ouvertes: true,
   candidatures_ouvertes: true,
   inscriptions_clubs: 'auto',   // 'auto' = ouverture à la date TIP.ouvertureInscriptions · 'ouvertes' · 'fermees'
-  gform_url: 'https://docs.google.com/forms/d/e/1FAIpQLScze8KGyELjK4aumD9C5KMmt-AzdCQkhP8drZiglbBESqa5rg/viewform',
+  insc_places: { f: 40, m: 40 },  // places par tableau (inscriptions des clubs)
+  insc_limite_2e: '2027-02-15',    // jusqu'à cette date : 2e équipe d'un club en liste d'attente
 };
 
 async function sbFetch(method, path, body) {
@@ -2112,7 +2226,9 @@ function defaultTab() {
 function fillAdminSettings() {
   document.getElementById('set-inscriptions').checked = SETTINGS.inscriptions_ouvertes === true;
   document.getElementById('set-candidatures').checked = SETTINGS.candidatures_ouvertes === true;
-  document.getElementById('set-gform').value = SETTINGS.gform_url || '';
+  const pl = SETTINGS.insc_places || { f: 40, m: 40 };
+  document.getElementById('set-places-f').value = pl.f; document.getElementById('set-places-m').value = pl.m;
+  document.getElementById('set-limite-2e').value = SETTINGS.insc_limite_2e || '2027-02-15';
   document.getElementById('set-insc-clubs').value = SETTINGS.inscriptions_clubs || 'auto';
   document.getElementById('opt-insc-auto').textContent = 'Automatique : ouverture le ' + TIP.ouvertureInscriptionsTxt;
   const st = clubsInscriptionState();
@@ -2129,7 +2245,7 @@ async function saveSetting(key, value) {
   try {
     await sbRpc('set_setting', { pwd: ADMIN_PWD, k: key, v: value });
     SETTINGS[key] = value;
-    if (key === 'gform_url') gformMounted = '';
+    if (key === 'insc_places') gformMounted = '';
     if (key === 'inscriptions_clubs') fillAdminSettings();
     applyMode();
     showMsg('site-msg', '✓ Réglage enregistré, visible par tous immédiatement.', true);
@@ -2143,33 +2259,115 @@ function showAdminPane(name) {
   document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t.dataset.pane === name));
   document.querySelectorAll('.admin-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + name));
   if (name === 'cand') loadCandidatures();
+  if (name === 'insc') loadEquipes();
   if (name === 'arch') fillAdminSettings();
   if (name === 'scores') updateTourOptions();
 }
 
-// ======================== INSCRIPTION CLUB (Google Form) ========================
-let gformMounted = '';
-function gformEmbedUrl(url) {
-  if (!/docs\.google\.com\/forms\//.test(url)) return '';
-  const u = url.split('#')[0].replace(/\/(edit|viewform|formResponse)(\?.*)?$/, '/viewform');
-  const base = /\/viewform$/.test(u) ? u : u.replace(/\/?$/, '/viewform');
-  return base + '?embedded=true';
-}
+// ======================== INSCRIPTION DES CLUBS (formulaire du site) ========================
+let gformMounted = '';   // nom gardé : « formulaire déjà préparé » (voir applyMode)
 function mountGForm() {
-  const url = SETTINGS.gform_url || '';
-  if (gformMounted === url) return;
-  gformMounted = url;
-  document.getElementById('gform-link').href = url || '#';
-  document.getElementById('pay-link').href = TIP.paiementUrl || '#';
-  const holder = document.getElementById('gform-holder');
-  const embed = gformEmbedUrl(url);
-  if (embed) {
-    holder.innerHTML = '<iframe class="gform-frame" src="' + esc(embed) + '" title="Formulaire d\'inscription" loading="lazy">Chargement…</iframe>';
-  } else if (url) {
-    holder.innerHTML = '<a class="btn-cta primary" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(t('js_gf_open', '📝 Ouvrir le formulaire d\'inscription ↗')) + '</a>';
-  } else {
-    holder.innerHTML = '<div class="empty-state">' + esc(t('js_gf_soon', 'Le formulaire d\'inscription sera bientôt disponible.')) + '</div>';
+  if (gformMounted) return;
+  gformMounted = '1';
+  const pays = document.getElementById('i-pays');
+  if (LANG !== 'fr' && pays.value === 'France') pays.value = '';
+  inscType();
+  loadPlaces();
+}
+async function loadPlaces() {
+  const bar = document.getElementById('places-bar');
+  try {
+    const r = await sbRpc('tip_places', { ed: TIP.edition });
+    if (!r || !r.places) return;
+    bar.innerHTML = [['f', t('js_i_tab_f', 'Tournoi féminin')], ['m', t('js_i_tab_m', 'Tournoi masculin')]].map(([g, lib]) => {
+      const tot = parseInt(r.places[g], 10) || 0, rest = Math.max(0, tot - (r[g] || 0));
+      return `<div class="pl${rest ? '' : ' full'}">${esc(lib)} : <b>${rest ? t('js_i_rest', '{n} place(s) disponible(s)', { n: rest }) : t('js_i_full', 'complet, inscription sur liste d\'attente')}</b></div>`;
+    }).join('');
+    bar.hidden = false;
+  } catch(e) { bar.hidden = true; }
+}
+function inscSel() { return document.getElementById('i-type').value !== 'Club'; }
+function inscGenre(g) {
+  const n = parseInt(document.getElementById('i-eq-' + g).value, 10) || 0;
+  document.querySelectorAll('.i-dep-' + g).forEach(el => el.hidden = n === 0);
+  document.getElementById('i-hint-' + g).hidden = n < 2 || inscSel();
+}
+function inscType() {
+  const sel = inscSel();
+  document.getElementById('i-sel-bloc').hidden = !sel;
+  document.querySelectorAll('.i-sel-opt').forEach(o => o.hidden = !sel);
+  ['f', 'm'].forEach(g => {
+    const s = document.getElementById('i-eq-' + g);
+    s.querySelector('option[value="2"]').textContent = sel ? '2' : t('i_o_2', '2 (la 2e sur liste d\'attente)');
+    if (!sel && parseInt(s.value, 10) > 2) s.value = '2';
+    inscGenre(g);
+  });
+}
+const MAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+async function submitInscription(ev) {
+  ev.preventDefault();
+  const $ = id => document.getElementById(id);
+  if ($('i-website').value) return; // robot
+  let firstBad = null;
+  const check = (id, bad) => { const el = $(id); el.classList.toggle('invalid', bad); if (bad && !firstBad) firstBad = el; };
+  check('i-club', $('i-club').value.trim().length < 2);
+  check('i-ville', !$('i-ville').value.trim());
+  check('i-pays', !$('i-pays').value.trim());
+  check('i-mail', !MAIL_RE.test($('i-mail').value.trim()));
+  check('i-candmail', inscSel() && !MAIL_RE.test($('i-candmail').value.trim()));
+  const nb = g => parseInt($('i-eq-' + g).value, 10) || 0;
+  ['f', 'm'].forEach(g => {
+    const on = nb(g) > 0;
+    check('i-ent-' + g, on && !$('i-ent-' + g).value.trim());
+    check('i-entm-' + g, on && !MAIL_RE.test($('i-entm-' + g).value.trim()));
+    check('i-entt-' + g, on && $('i-entt-' + g).value.replace(/\D/g, '').length < 6);
+  });
+  if (firstBad) { showMsg('insc-form-msg', t('js_c_err_fields', 'Merci de compléter les champs en rouge.'), false); firstBad.focus(); return; }
+  if (nb('f') + nb('m') === 0) { showMsg('insc-form-msg', t('js_i_err_team', 'Indiquez au moins une équipe (tournoi féminin ou masculin).'), false); $('i-eq-f').focus(); return; }
+  if (!$('i-ok').checked) { showMsg('insc-form-msg', t('js_i_err_ok', 'Merci de cocher la case concernant le paiement.'), false); return; }
+  const bloc = g => ({ equipes: nb(g), joueurs: $('i-j-' + g).value, entraineur: $('i-ent-' + g).value.trim(), ent_mail: $('i-entm-' + g).value.trim(), ent_tel: $('i-entt-' + g).value.trim() });
+  const p = {
+    edition: TIP.edition, type_equipe: $('i-type').value,
+    club: $('i-club').value.trim(), ville: $('i-ville').value.trim(), pays: $('i-pays').value.trim(),
+    club_mail: $('i-mail').value.trim(), commentaire: $('i-com').value.trim(),
+    cand_mail: inscSel() ? $('i-candmail').value.trim() : '',
+    f: bloc('f'), m: bloc('m'),
+  };
+  const btn = $('insc-submit');
+  btn.disabled = true; btn.textContent = t('js_c_sending', 'Envoi en cours…');
+  try {
+    const res = await sbRpc('tip_inscrire', { p });
+    showInscDone(p, res || []);
+  } catch(e) {
+    console.error(e);
+    if (/SELECTION_NON_VALIDEE/.test(e.message)) { showMsg('insc-form-msg', t('js_i_sel_ko', 'Inscription refusée : aucune candidature acceptée ne correspond à ce mail. Seules les sélections et regroupements validés par le Comité peuvent s\'inscrire. Vérifiez le mail utilisé pour la candidature, ou inscrivez une équipe de club.'), false); $('i-candmail').classList.add('invalid'); return; }
+    if (/SELECTION_TROP_EQUIPES/.test(e.message)) { showMsg('insc-form-msg', t('js_i_sel_trop', 'Le nombre d\'équipes dépasse celui de votre candidature acceptée. Pour en ajouter, écrivez-nous à contact@volley83.fr.'), false); return; }
+    showMsg('insc-form-msg', t('js_i_fail', 'L\'envoi n\'a pas fonctionné. Réessayez dans un instant ou écrivez-nous à contact@volley83.fr.'), false);
+  } finally {
+    btn.disabled = false; btn.textContent = t('js_i_submit', 'Envoyer l\'inscription');
   }
+}
+function showInscDone(p, res) {
+  const form = document.getElementById('insc-form'), box = document.getElementById('insc-done');
+  const lib = g => g === 'f' ? t('js_i_tab_f', 'Tournoi féminin') : t('js_i_tab_m', 'Tournoi masculin');
+  const stLib = st => st === 'Inscrite' ? t('js_i_st_ok', 'Inscrite · en attente du paiement') : t('js_i_st_wait', 'Liste d\'attente');
+  const inscrites = res.filter(r => r.statut === 'Inscrite').length, attente = res.length - inscrites;
+  box.innerHTML = `<h3>${esc(t('js_i_ok_h', '✓ Inscription bien reçue, merci !'))}</h3>
+    <div style="font-weight:600">${esc(p.club)}</div>
+    ${res.map(r => `<div class="eq-line"><span>${esc(lib(r.genre))} · ${esc(t('js_i_team_n', 'équipe {n}', { n: r.numero }))}</span><span class="eq-st${r.statut === 'Inscrite' ? '' : ' wait'}">${esc(stLib(r.statut))}</span></div>`).join('')}
+    ${inscrites ? `<p style="margin:0;line-height:1.5">${t('js_i_ok_pay', 'Pour valider l\'inscription, réglez l\'engagement : <b>{prix} par équipe</b>, soit <b>{total}</b>.', { prix: esc(LANG === 'en' ? '€' + TIP.prix : TIP.prix + ' €'), total: esc(LANG === 'en' ? '€' + TIP.prix * inscrites : TIP.prix * inscrites + ' €') })}</p>
+      <a class="btn-cta primary" href="${esc(TIP.paiementUrl)}" target="_blank" rel="noopener" style="align-self:flex-start">${esc(t('js_i_pay', '💳 Payer l\'engagement en ligne ↗'))}</a>` : ''}
+    ${attente ? `<p style="margin:0;line-height:1.5;color:var(--text-muted)">${esc(t('js_i_ok_wait', 'Les équipes sur liste d\'attente ne doivent pas encore payer : nous vous contacterons dès qu\'une place se libère.'))}</p>` : ''}
+    <p style="margin:0;color:var(--text-muted);font-size:13px">${esc(t('js_i_ok_mail', 'Pour toute question : contact@volley83.fr'))}</p>
+    <button class="btn-sm" style="align-self:flex-start" onclick="newInscription()">${esc(t('js_i_again', 'Inscrire un autre club'))}</button>`;
+  form.hidden = true; box.hidden = false;
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  loadPlaces();
+}
+function newInscription() {
+  const form = document.getElementById('insc-form');
+  form.reset(); inscType();
+  document.getElementById('insc-done').hidden = true; form.hidden = false;
 }
 
 // ======================== CANDIDATURES DES SÉLECTIONS ========================
@@ -2224,6 +2422,148 @@ async function submitCandidature(ev) {
   } finally {
     btn.disabled = false; btn.textContent = t('js_c_submit', 'Envoyer la candidature');
   }
+}
+
+// ---- Admin : équipes inscrites ----
+let EQUIPES = [];
+const EQ_STATUTS = ['Inscrite', 'Liste d\'attente', 'Annulée'];
+const G_LIB = { f: 'Féminin', m: 'Masculin' };
+async function loadEquipes() {
+  const list = document.getElementById('eq-list');
+  list.innerHTML = '<div class="admin-note">Chargement…</div>';
+  try {
+    EQUIPES = await sbRpc('tip_admin_equipes', { pwd: ADMIN_PWD, ed: TIP.edition }) || [];
+    renderEquipes();
+  } catch(e) {
+    list.innerHTML = '';
+    showMsg('eq-msg', 'Impossible de charger les inscriptions : ' + e.message + (/tip_admin_equipes/.test(e.message) ? ' (le script SQL des inscriptions n\'a pas encore été lancé dans Supabase)' : ''), false);
+  }
+}
+function eqNom(e) { return e.nom_equipe || (e.club + (e.numero > 1 ? ' ' + ['', 'I', 'II', 'III', 'IV'][e.numero] : '')); }
+function renderEquipes() {
+  const pl = SETTINGS.insc_places || { f: 40, m: 40 };
+  document.getElementById('insc-stats').innerHTML = ['f', 'm'].map(g => {
+    const eq = EQUIPES.filter(e => e.genre === g);
+    const ins = eq.filter(e => e.statut === 'Inscrite'), pay = ins.filter(e => e.paye).length, att = eq.filter(e => e.statut === 'Liste d\'attente').length;
+    return `<div class="is-box"><div class="is-t">${G_LIB[g]}</div><div class="cand-count">${ins.length}<span style="font-size:20px;color:var(--text-muted)"> / ${pl[g]}</span></div>
+      <div class="admin-note">inscrites · ${pay} payée(s) · ${att} en liste d'attente</div></div>`;
+  }).join('');
+  const fg = document.getElementById('eq-filtre-g').value, fs = document.getElementById('eq-filtre-s').value, q = norm(document.getElementById('eq-search').value);
+  const rows = EQUIPES.filter(e => (!fg || e.genre === fg)
+    && (fs === 'nonpaye' ? e.statut === 'Inscrite' && !e.paye : fs ? e.statut === fs : e.statut !== 'Annulée')
+    && (!q || norm([e.club, e.nom_equipe, e.ville, e.pays, e.entraineur, e.club_mail, e.ent_mail].join(' ')).includes(q)));
+  const list = document.getElementById('eq-list');
+  if (!rows.length) { list.innerHTML = '<div class="admin-note">' + (EQUIPES.length ? 'Aucune équipe pour ce filtre.' : 'Aucune inscription pour le moment.') + '</div>'; return; }
+  // rang dans la liste d'attente (par tableau, ordre d'arrivée)
+  const rangAtt = {};
+  ['f', 'm'].forEach(g => EQUIPES.filter(e => e.genre === g && e.statut === 'Liste d\'attente').forEach((e, i) => rangAtt[e.id] = i + 1));
+  list.innerHTML = rows.map(e => `
+    <div class="cand-item clickable${e.statut === 'Annulée' ? ' eq-annulee' : ''}" onclick="openEquipe(${e.id})">
+      <div class="ci-top"><b>${esc(eqNom(e))}</b>
+        <span style="display:flex;gap:6px;align-items:center">
+          <label class="eq-paye" onclick="event.stopPropagation()" title="Engagement payé"><input type="checkbox" ${e.paye ? 'checked' : ''} ${e.statut === 'Inscrite' ? '' : 'disabled'} onchange="setEquipe(${e.id}, { paye: this.checked })"> payé</label>
+          <select onclick="event.stopPropagation()" onchange="setEquipe(${e.id}, { statut: this.value })">${EQ_STATUTS.map(x => `<option${x === e.statut ? ' selected' : ''}>${x}</option>`).join('')}</select></span></div>
+      <div class="ci-meta">${G_LIB[e.genre]} · équipe ${e.numero}${e.type_equipe !== 'Club' ? ' · ' + esc(e.type_equipe) : ''} · ${esc([e.ville, e.pays].filter(Boolean).join(', '))} · reçue le ${new Date(e.created_at).toLocaleDateString('fr-FR')}${rangAtt[e.id] ? ' · <b style="color:var(--accent)">attente n° ' + rangAtt[e.id] + '</b>' : ''}</div>
+      <div>${esc(e.entraineur || '—')} · ${esc(e.ent_tel || '')} · ${esc(e.ent_mail || '')}</div>
+    </div>`).join('');
+}
+function openEquipe(id) {
+  const e = EQUIPES.find(x => x.id === id);
+  if (!e) return;
+  let box = document.getElementById('cand-detail');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'cand-detail'; box.className = 'cand-detail';
+    box.addEventListener('click', ev => { if (ev.target === box) closeCand(); });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !box.hidden) closeCand(); });
+    document.body.appendChild(box);
+  }
+  const v = x => (x == null || x === '') ? '<span style="color:var(--text-muted)">—</span>' : esc(x);
+  const tel = (e.ent_tel || '').replace(/[^\d+]/g, '');
+  const autres = EQUIPES.filter(x => x.envoi === e.envoi && x.id !== e.id);
+  box.innerHTML = `<div class="cd-box" role="dialog" aria-modal="true">
+    <div class="cd-head"><div><h3>${esc(eqNom(e))}</h3>
+      <div style="color:var(--text-muted);font-size:13px">Tournoi ${G_LIB[e.genre].toLowerCase()} · équipe ${e.numero} · reçue le ${new Date(e.created_at).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}</div></div>
+      <button class="cd-close" onclick="closeCand()" aria-label="Fermer">×</button></div>
+    <div class="cd-sec">Club</div>
+    <dl><dt>Type</dt><dd>${v(e.type_equipe)}</dd><dt>Nom</dt><dd>${v(e.club)}</dd><dt>Ville</dt><dd>${v([e.ville, e.pays].filter(Boolean).join(', '))}</dd>
+        <dt>Mail du club</dt><dd>${e.club_mail ? `<a href="mailto:${esc(e.club_mail)}">${esc(e.club_mail)}</a>` : v('')}</dd>
+        ${autres.length ? `<dt>Même envoi</dt><dd>${autres.map(x => G_LIB[x.genre] + ' équipe ' + x.numero + ' (' + x.statut + ')').join(' · ')}</dd>` : ''}</dl>
+    <div class="cd-sec">Entraîneur</div>
+    <dl><dt>Nom</dt><dd>${v(e.entraineur)}</dd>
+        <dt>Portable</dt><dd>${e.ent_tel ? `<a href="tel:${esc(tel)}">${esc(e.ent_tel)}</a>` : v('')}</dd>
+        <dt>Mail</dt><dd>${e.ent_mail ? `<a href="mailto:${esc(e.ent_mail)}">${esc(e.ent_mail)}</a>` : v('')}</dd>
+        <dt>Joueurs</dt><dd>${v(e.nb_joueurs)}</dd></dl>
+    ${e.commentaire ? `<div class="cd-sec">Commentaire du club</div><div class="cd-motiv">${esc(e.commentaire)}</div>` : ''}
+    <div class="cd-sec">Gestion</div>
+    <div class="form-group"><label>Nom de l'équipe dans le tournoi</label><input id="eq-d-nom" value="${esc(e.nom_equipe || '')}" placeholder="${esc(eqNom(e))}"></div>
+    <div class="form-group"><label>Note interne</label><textarea id="eq-d-note" rows="2" style="width:100%">${esc(e.note_admin || '')}</textarea></div>
+    <div class="cd-actions">
+      <label style="font-size:14px">Statut :
+        <select id="eq-d-statut">${EQ_STATUTS.map(x => `<option${x === e.statut ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+      <label style="font-size:14px"><input type="checkbox" id="eq-d-paye" ${e.paye ? 'checked' : ''}> Engagement payé</label>
+    </div>
+    <div class="cd-actions">
+      <button class="btn-sm red" onclick="deleteEquipe(${e.id})">Supprimer</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${e.ent_mail || e.club_mail ? `<a class="btn-sm" href="mailto:${esc([e.ent_mail, e.club_mail].filter(Boolean).join(','))}?subject=${encodeURIComponent('TIP ' + TIP.annee + ' – Inscription ' + eqNom(e))}" style="text-decoration:none">✉️ Écrire</a>` : ''}
+        <button class="btn-sm green" onclick="saveEquipeDetail(${e.id})">Enregistrer</button>
+        <button class="btn-sm" onclick="closeCand()">Fermer</button>
+      </div>
+    </div></div>`;
+  box.hidden = false;
+}
+async function setEquipe(id, p) {
+  try {
+    await sbRpc('tip_admin_equipe', { pwd: ADMIN_PWD, eid: id, p });
+    const e = EQUIPES.find(x => x.id === id); if (e) Object.assign(e, p);
+    if (e && p.statut && p.statut !== 'Inscrite' && e.paye === undefined) e.paye = false;
+    renderEquipes();
+    showMsg('eq-msg', '✓ Enregistré', true);
+  } catch(err) { showMsg('eq-msg', 'Échec : ' + err.message, false); renderEquipes(); }
+}
+async function saveEquipeDetail(id) {
+  const $ = x => document.getElementById(x);
+  await setEquipe(id, { statut: $('eq-d-statut').value, paye: $('eq-d-paye').checked, nom_equipe: $('eq-d-nom').value.trim(), note_admin: $('eq-d-note').value.trim() });
+  closeCand();
+}
+async function deleteEquipe(id) {
+  const e = EQUIPES.find(x => x.id === id);
+  if (!e || !confirm('Supprimer définitivement l\'équipe « ' + eqNom(e) + ' » (' + G_LIB[e.genre] + ') ?\nPour un simple désistement, préfère le statut « Annulée ».')) return;
+  try { await sbRpc('tip_admin_equipe', { pwd: ADMIN_PWD, eid: id, p: { supprimer: true } }); closeCand(); loadEquipes(); }
+  catch(err) { showMsg('eq-msg', 'Échec : ' + err.message, false); }
+}
+function exportEquipes() {
+  if (!EQUIPES.length) { showMsg('eq-msg', 'Aucune inscription à exporter.', false); return; }
+  const cols = [
+    ['Reçue le', r => new Date(r.created_at).toLocaleString('fr-FR')], ['Tableau', r => G_LIB[r.genre]],
+    ['Statut', r => r.statut], ['Payé', r => r.paye ? 'oui' : 'non'], ['Équipe', r => eqNom(r)], ['N°', r => r.numero],
+    ['Type', r => r.type_equipe], ['Club', r => r.club], ['Ville', r => r.ville], ['Pays', r => r.pays], ['Mail du club', r => r.club_mail],
+    ['Joueurs (env.)', r => r.nb_joueurs], ['Entraîneur', r => r.entraineur], ['Mail entraîneur', r => r.ent_mail], ['Portable entraîneur', r => r.ent_tel],
+    ['Commentaire', r => r.commentaire], ['Note interne', r => r.note_admin],
+  ];
+  const cell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const csv = '﻿' + [cols.map(c => cell(c[0])).join(';')].concat(EQUIPES.map(r => cols.map(c => cell(c[1](r))).join(';'))).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'inscriptions-TIP' + TIP.annee + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  showMsg('eq-msg', '✓ ' + EQUIPES.length + ' équipe(s) exportée(s). Le fichier s\'ouvre directement dans Excel.', true);
+}
+async function copyMails() {
+  const fg = document.getElementById('eq-filtre-g').value, fs = document.getElementById('eq-filtre-s').value;
+  const rows = EQUIPES.filter(e => (!fg || e.genre === fg) && (fs === 'nonpaye' ? e.statut === 'Inscrite' && !e.paye : fs ? e.statut === fs : e.statut !== 'Annulée'));
+  const mails = [...new Set(rows.flatMap(e => [e.ent_mail, e.club_mail]).filter(Boolean).map(m => m.trim().toLowerCase()))];
+  if (!mails.length) { showMsg('eq-msg', 'Aucune adresse pour ce filtre.', false); return; }
+  try { await navigator.clipboard.writeText(mails.join(', ')); showMsg('eq-msg', '✓ ' + mails.length + ' adresse(s) copiée(s) (clubs et entraîneurs, selon les filtres). Colle-les en Cci dans ton mail.', true); }
+  catch(e) { prompt('Copie ces adresses :', mails.join(', ')); }
+}
+async function saveInscReglages() {
+  const f = parseInt(document.getElementById('set-places-f').value, 10), m = parseInt(document.getElementById('set-places-m').value, 10);
+  const d = document.getElementById('set-limite-2e').value;
+  if (!(f >= 0) || !(m >= 0) || !d) { showMsg('site-msg', 'Indique les deux nombres de places et la date.', false); return; }
+  await saveSetting('insc_places', { f, m });
+  await saveSetting('insc_limite_2e', d);
 }
 
 let CANDIDATURES = [];
