@@ -409,6 +409,27 @@
   .apercu-banner { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 9999; background: var(--accent); color: #111; font-weight: 700; font-size: 13px; padding: 8px 10px 8px 16px; border-radius: 24px; box-shadow: 0 4px 18px rgba(0,0,0,.4); display: flex; gap: 10px; align-items: center; white-space: nowrap; }
   .apercu-banner[hidden] { display: none; }
   .apercu-banner button { background: #111; color: #fff; border: 0; border-radius: 16px; padding: 4px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+  .terr-vue { display: none; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .terr-vue button { background: var(--surface); color: var(--text-muted); border: 0; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .terr-vue button.active { background: var(--accent); color: #111; font-weight: 700; }
+  @media (max-width: 760px) {
+    .terr-vue { display: flex; }
+    /* Vue en colonnes sur téléphone : les terrains d'une salle côte à côte, cartes compactes */
+    #terr-grid.compact .terr-cols { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+    #terr-grid.compact .terr-col { flex: 1 0 31%; min-width: 31%; max-width: 48%; padding: 5px; gap: 5px; border-radius: 8px; scroll-snap-align: start; }
+    #terr-grid.compact .terr-col h4 { font-size: 17px; margin: 0 0 2px; justify-content: center; }
+    #terr-grid.compact .tm { padding: 5px 6px; font-size: 11.5px; line-height: 1.25; border-radius: 6px; }
+    #terr-grid.compact .tm .tm-h { font-size: 10px; margin-bottom: 2px; }
+    #terr-grid.compact .tm .tm-g { padding: 0 4px; }
+    #terr-grid.compact .tm .tm-t { gap: 3px; }
+    #terr-grid.compact .tm .tm-t span:first-child { overflow-wrap: anywhere; }
+    #terr-grid.compact .tm .tm-arb { font-size: 10px; margin-top: 2px; }
+    #terr-grid.compact .tm-tag { font-size: 9px; margin: 0 0 2px; letter-spacing: 0; }
+    #terr-grid.compact .tm-btns { flex-direction: column; gap: 4px; margin-top: 5px; }
+    #terr-grid.compact .tm-btn { padding: 8px 2px; font-size: 12px; }
+    #terr-grid.compact .terr-label { font-size: 9px; letter-spacing: 0; }
+    #terr-grid.compact .terr-salle h3 { font-size: 15px; margin-bottom: 6px; }
+  }
   .terr-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
   .terr-sessions, .terr-salles { display: flex; gap: 8px; flex-wrap: wrap; }
   .terr-chip { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 20px; padding: 7px 14px; font-size: 13px; cursor: pointer; font-family: inherit; }
@@ -1141,6 +1162,7 @@
     </div>
     <div class="terr-tools">
       <div class="search-bar" style="max-width:420px;margin:0"><span>🔍</span><input type="text" id="terr-team" placeholder="Surligner une équipe (matchs et arbitrages)…" oninput="renderTerrains()"></div>
+      <div class="terr-vue" id="terr-vue"><button data-v="col" onclick="setTerrVue('col')">▦ Colonnes</button><button data-v="liste" onclick="setTerrVue('liste')">☰ Liste</button></div>
       <div class="terr-legend"><span class="lg done">Joué</span><span class="lg live">En cours</span><span class="lg next">Prochaine rencontre</span><span class="lg todo">À venir</span><span class="lg arb">Arbitrage de l'équipe</span></div>
     </div>
     <div id="terr-grid"></div>
@@ -1694,6 +1716,9 @@ async function setEtat(k, e) {
     alert('Pas enregistré : ' + err.message + (/tip_set_etat/.test(err.message) ? ' (le script SQL des terrains n\'a pas encore été lancé)' : ''));
   }
 }
+let TERR_VUE = (() => { try { return localStorage.getItem('tip_terr_vue') || 'col'; } catch(e) { return 'col'; } })();
+let terrResizeT; addEventListener('resize', () => { clearTimeout(terrResizeT); terrResizeT = setTimeout(() => { if (document.getElementById('tab-terrains').classList.contains('active')) renderTerrains(); }, 200); });
+function setTerrVue(v) { TERR_VUE = v; try { localStorage.setItem('tip_terr_vue', v); } catch(e) {} renderTerrains(); }
 function renderTerrains() {
   const grid = document.getElementById('terr-grid');
   if (!grid || typeof STRUCT === 'undefined' || !STRUCT.sessions) return;
@@ -1711,6 +1736,8 @@ function renderTerrains() {
   const salleVue = salles.includes(TERR_SALLE) ? TERR_SALLE : '';
   document.getElementById('terr-salles').innerHTML = ['', ...salles].map(sa =>
     `<button class="terr-chip${sa === salleVue ? ' active' : ''}" onclick="TERR_SALLE=this.dataset.s;try{localStorage.setItem('tip_salle',TERR_SALLE)}catch(e){};renderTerrains()" data-s="${esc(sa)}">${sa ? esc(sa) : 'Toutes les salles'}</button>`).join('');
+  grid.classList.toggle('compact', TERR_VUE === 'col');
+  document.querySelectorAll('#terr-vue button').forEach(b => b.classList.toggle('active', b.dataset.v === TERR_VUE));
   const q = norm(document.getElementById('terr-team').value);
   const nom = t => isPH(t) ? `<span class="ph">${esc(t || 'À déterminer')}</span>` : esc(t);
   const lancer = peutLancer();
@@ -1744,14 +1771,15 @@ function renderTerrains() {
         const btns = !lancer ? '' : it.fini
           ? (etats[it.k] ? `<button class="tm-btn" onclick="setEtat('${it.k}', null)">↺ remettre à venir</button>` : '')
           : it.enCours
-            ? `<button class="tm-btn ok" onclick="setEtat('${it.k}', 'termine')">✓ Fini</button><button class="tm-btn" onclick="setEtat('${it.k}', null)">↺</button>`
+            ? `<button class="tm-btn ok" onclick="setEtat('${it.k}', 'termine')">✓ Fini</button><button class="tm-btn" onclick="setEtat('${it.k}', null)" title="Remettre à venir">↺</button>`
+            : (TERR_VUE === 'col' && innerWidth <= 760 && i !== prochain) ? '' // en colonnes sur téléphone : bouton seulement sur le prochain match
             : `<button class="tm-btn go" onclick="setEtat('${it.k}', 'en_cours')">▶ Lancer</button>`;
         return `<div class="tm ${cls}">
-          ${cls.startsWith('live') ? '<div class="tm-tag live">● En cours</div>' : cls.startsWith('next') ? '<div class="tm-tag next">Prochaine rencontre · préparez-vous</div>' : ''}
+          ${cls.startsWith('live') ? '<div class="tm-tag live">● En cours</div>' : cls.startsWith('next') ? (TERR_VUE === 'col' && innerWidth <= 760 ? '<div class="tm-tag next">Prochain · prêts</div>' : '<div class="tm-tag next">Prochaine rencontre · préparez-vous</div>') : ''}
           <div class="tm-h"><span>${k}. ${esc(it.x.titre)}</span><span class="tm-g ${r.g}">${r.g === 'm' ? 'M' : 'F'}</span></div>
           <div class="tm-t${w1 ? ' win' : ''}"><span>${nom(m.team1)}</span><b>${joue ? m.score1 : ''}</b></div>
           <div class="tm-t${w2 ? ' win' : ''}"><span>${nom(m.team2)}</span><b>${joue ? m.score2 : ''}</b></div>
-          ${it.x.arb ? `<div class="tm-arb">Arbitrage : ${nom(it.x.arb)}</div>` : ''}
+          ${it.x.arb ? `<div class="tm-arb">${TERR_VUE === 'col' && innerWidth <= 760 ? 'Arb.' : 'Arbitrage'} : ${nom(it.x.arb)}</div>` : ''}
           ${btns ? `<div class="tm-btns">${btns}</div>` : ''}
         </div>`;
       }).join('');
