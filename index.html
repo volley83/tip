@@ -484,9 +484,11 @@
   .tm-btn.go { background: #16a34a; border-color: #16a34a; color: #fff; }
   .tm-btn.ok { background: rgba(134,239,172,.2); border-color: #86efac; color: #dcfce7; }
   .tm-btns .tm-btn:only-child { flex: 1; }
-  .tm.hl { outline: 2px solid #fff; }
-  .tm.hl-arb { outline: 2px dashed var(--accent); }
-  .tm.dim { opacity: .35; }
+  .tm.hl { outline: 2px solid #fff; opacity: 1; }
+  .tm.todo.hl, .tm.next.hl { background: rgba(255,255,255,.10); }
+  .tm.hl .tm-t span:first-child { color: #fff; }
+  .tm.hl-arb { outline: 2px dashed var(--accent); opacity: 1; }
+  .tm.dim { opacity: .3; }
   .terr-label { font-size: 12px; text-align: center; color: var(--accent); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 4px 0; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); }
   .insc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .insc-stats .is-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
@@ -598,7 +600,7 @@
           <div class="form-group"><label>Fin de la règle « 1 équipe par club et par tableau »</label><input type="date" id="set-limite-2e">
             <span class="admin-note">Avant cette date, la 2e équipe d'un club part automatiquement en liste d'attente. Au-delà du nombre de places, toute nouvelle équipe part en liste d'attente.</span>
             <div class="admin-row-btns"><button class="btn-sm green" onclick="saveInscReglages()">Enregistrer places et date</button></div></div>
-          <div class="form-group"><label>Mot de passe « organisateur » (gymnases : lancement des matchs, onglet Terrains)</label>
+          <div class="form-group"><label>Mot de passe « organisateur » (gymnases : lancement des matchs, onglet « Ordre des rencontres »)</label>
             <div style="display:flex;gap:8px"><input type="text" id="set-orga-pwd" placeholder="nouveau mot de passe (6 caractères min.)" autocomplete="off" style="flex:1">
             <button class="btn-sm green" onclick="saveOrgaPwd()">Changer</button></div>
             <span class="admin-note">À donner aux responsables de chaque gymnase. Il ne permet ni de saisir des scores, ni de voir l'admin.</span>
@@ -1732,18 +1734,14 @@ async function setEtat(k, e) {
 }
 let TERR_GENRE = '';
 function setTerrGenre(g) { TERR_GENRE = g; renderTerrains(); }
-function terrEquipes() {
-  // toutes les équipes du tournoi (poules du 1er tour), par tableau
-  const out = { m: new Set(), f: new Set() };
-  [['m', 'masculine'], ['f', 'feminine']].forEach(([g, gk]) => DATA[gk].t1_pools.forEach(p => p.matches.forEach(m => { [m.team1, m.team2].forEach(t => { if (t && !isPH(t)) out[g].add(t); }); })));
-  return out;
-}
+// Nom du club d'une équipe : « Gironde VB II » → « Gironde VB »
+function clubDe(t) { return String(t || '').replace(/\s+(I|II|III|IV|V)$/, '').trim(); }
 function majTerrEquipes() {
+  // un club n'apparaît qu'une fois, qu'il ait des équipes masculines, féminines ou plusieurs équipes
   const sel = document.getElementById('terr-team'), cur = sel.value;
-  const eq = terrEquipes(), coll = new Intl.Collator('fr');
-  const grp = (g, lib) => eq[g].size && (!TERR_GENRE || TERR_GENRE === g)
-    ? `<optgroup label="${lib}">${[...eq[g]].sort(coll.compare).map(t => `<option value="${g}|${esc(t)}">${esc(t)}</option>`).join('')}</optgroup>` : '';
-  const html = '<option value="">🔍 Suivre une équipe (matchs et arbitrages)…</option>' + grp('m', 'Masculin') + grp('f', 'Féminin');
+  const clubs = new Set();
+  ['masculine', 'feminine'].forEach(gk => DATA[gk].t1_pools.forEach(p => p.matches.forEach(m => [m.team1, m.team2].forEach(t => { if (t && !isPH(t)) clubs.add(clubDe(t)); }))));
+  const html = '<option value="">🔍 Suivre un club (matchs et arbitrages)…</option>' + [...clubs].sort(new Intl.Collator('fr').compare).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
   if (sel.dataset.h !== html) { sel.innerHTML = html; sel.dataset.h = html; }
   sel.value = [...sel.options].some(o => o.value === cur) ? cur : '';
 }
@@ -1771,8 +1769,7 @@ function renderTerrains() {
   document.querySelectorAll('#terr-vue button').forEach(b => b.classList.toggle('active', b.dataset.v === TERR_VUE));
   majTerrEquipes();
   document.querySelectorAll('#terr-genre button').forEach(b => b.classList.toggle('active', b.dataset.g === TERR_GENRE));
-  const [qg, qt] = (document.getElementById('terr-team').value || '|').split(/\|(.*)/s);
-  const q = qt || '';
+  const q = document.getElementById('terr-team').value;
   const nom = t => isPH(t) ? `<span class="ph">${esc(t || 'À déterminer')}</span>` : esc(t);
   const lancer = peutLancer();
   const compact = TERR_VUE === 'col' && innerWidth <= 760;
@@ -1796,13 +1793,14 @@ function renderTerrains() {
         if (r.label) return `<div class="terr-label">${esc(r.label.replace(/REPRISE/i, 'Reprise').replace(/DIMANCHE/i, 'dimanche').replace(/\s+\d+\s+\w+$/, ''))}</div>`;
         k++;
         if (!it.x) return '';
-        if (TERR_GENRE && r.g !== TERR_GENRE) return '';
         const m = it.x.m, joue = !!m.winner;
         let cls = it.fini ? 'done' : it.enCours ? 'live' : i === prochain ? 'next' : 'todo';
+        // le tableau non choisi est grisé (on garde la vue d'ensemble du terrain)
+        const bonGenre = !TERR_GENRE || r.g === TERR_GENRE;
         if (q) {
-          const meme = r.g === qg, jq = meme && (m.team1 === q || m.team2 === q), arbitre = meme && it.x.arb === q;
+          const jq = bonGenre && (clubDe(m.team1) === q || clubDe(m.team2) === q), arbitre = bonGenre && it.x.arb && clubDe(it.x.arb) === q;
           cls += jq ? ' hl' : arbitre ? ' hl-arb' : ' dim';
-        }
+        } else if (!bonGenre) cls += ' dim';
         const w1 = joue && m.winner === m.team1, w2 = joue && m.winner === m.team2;
         const btns = !lancer ? '' : it.fini
           ? (etats[it.k] ? `<button class="tm-btn" onclick="setEtat('${it.k}', null)">↺ remettre à venir</button>` : '')
@@ -3051,7 +3049,7 @@ async function saveOrgaPwd() {
   catch(e) { showMsg('site-msg', 'Échec : ' + e.message + (/tip_set_orga_pwd/.test(e.message) ? ' (lance d\'abord le script SQL des terrains dans Supabase)' : ''), false); }
 }
 async function resetEtats() {
-  if (!confirm('Remettre tous les matchs « à venir » sur l\'onglet Terrains ?\n(Les scores ne sont pas touchés.)')) return;
+  if (!confirm('Remettre tous les matchs « à venir » dans l\'ordre des rencontres ?\n(Les scores ne sont pas touchés.)')) return;
   try { await sbRpc('tip_reset_etats', { pwd: ADMIN_PWD }); ETATS = {}; renderTerrains(); showMsg('site-msg', '✓ Tous les matchs sont « à venir ».', true); }
   catch(e) { showMsg('site-msg', 'Échec : ' + e.message, false); }
 }
