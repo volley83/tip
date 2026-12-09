@@ -26,3 +26,18 @@ En ligne : https://volley83.github.io/tip/
 - **Accès organisateur** : mot de passe dédié (Admin › Site), qui ne donne accès qu'aux boutons ▶ Lancer / ✓ Fini / ↺ de l'onglet Terrains. La salle choisie est mémorisée sur l'appareil. États dans la table `tip_terrain_etat` (lecture publique, rafraîchie toutes les 15 s).
 - Script à lancer une fois : `sql/supabase-terrains.sql`.
 - **Changer un match de terrain** (accès complet) : bouton « ⇄ terrain » sur chaque match (choix du terrain, même dans un autre gymnase, et de la place), ou glisser-déposer sur ordinateur. Enregistré dans le réglage `deplacements` (site_settings), visible par tous en 15 s. En mode aperçu, rien n'est enregistré.
+
+## À faire pour le TIP 2027
+
+### Côté Comité (avant le tournoi)
+- [ ] Lancer dans Supabase `sql/supabase-inscriptions-clubs.sql` (avant le 15 janvier 2027 : formulaire d'inscription des clubs).
+- [ ] Lancer `sql/supabase-terrains.sql`, puis choisir le mot de passe organisateur dans Admin › Site.
+- [ ] Passer en « Acceptée » les candidatures des sélections retenues (sinon elles ne peuvent pas s'inscrire).
+- [ ] Envoyer l'Excel 2027 après le tirage des poules, pour charger la structure du tournoi (`outils/build_struct.py`).
+- [ ] Archiver le classement 2026, puis vider les scores 2026.
+- [ ] Ajouter les anciens classements manquants dans le palmarès.
+
+### Nouvelles fonctionnalités à construire
+- [ ] **Fiche de composition des équipes** : chaque équipe inscrite renseigne ses joueurs et joueuses (et son entraîneur) avant le tournoi.
+- [ ] **Vote meilleur joueur / meilleure joueuse** du tournoi.
+- [ ] **Avis des délégations** : questionnaire de satisfaction après le tournoi.
