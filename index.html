@@ -409,6 +409,13 @@
   .apercu-banner { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 9999; background: var(--accent); color: #111; font-weight: 700; font-size: 13px; padding: 8px 10px 8px 16px; border-radius: 24px; box-shadow: 0 4px 18px rgba(0,0,0,.4); display: flex; gap: 10px; align-items: center; white-space: nowrap; }
   .apercu-banner[hidden] { display: none; }
   .apercu-banner button { background: #111; color: #fff; border: 0; border-radius: 16px; padding: 4px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+  .terr-filtres { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .terr-genre { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .terr-genre button { background: var(--surface); color: var(--text-muted); border: 0; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .terr-genre button.active { background: var(--accent); color: #111; font-weight: 700; }
+  .terr-genre button.m.active { background: #2563eb; color: #fff; }
+  .terr-genre button.f.active { background: #db2777; color: #fff; }
+  #terr-team { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; max-width: 100%; min-width: 220px; }
   .terr-vue { display: none; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   .terr-vue button { background: var(--surface); color: var(--text-muted); border: 0; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; }
   .terr-vue button.active { background: var(--accent); color: #111; font-weight: 700; }
@@ -420,7 +427,9 @@
     #terr-grid.compact .terr-col h4 { font-size: 17px; margin: 0 0 2px; justify-content: center; }
     #terr-grid.compact .tm { padding: 5px 6px; font-size: 11.5px; line-height: 1.25; border-radius: 6px; }
     #terr-grid.compact .tm .tm-h { font-size: 10px; margin-bottom: 2px; }
-    #terr-grid.compact .tm .tm-g { padding: 0 4px; }
+    #terr-grid.compact .tm .tm-g { padding: 0 4px; font-size: 9px; letter-spacing: 0; border-radius: 4px; }
+    #terr-grid.compact .tm .tm-h { align-items: center; }
+    #terr-grid.compact .tm.g-m, #terr-grid.compact .tm.g-f { border-left-width: 3px; }
     #terr-grid.compact .tm .tm-t { gap: 3px; }
     #terr-grid.compact .tm .tm-t span:first-child { overflow-wrap: anywhere; }
     #terr-grid.compact .tm .tm-arb { font-size: 10px; margin-top: 2px; }
@@ -451,9 +460,11 @@
   .terr-col h4 small { font-family: inherit; font-size: 12px; color: var(--text-muted); letter-spacing: 0; font-family: 'Inter',sans-serif; }
   .tm { border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; background: var(--surface); font-size: 13px; line-height: 1.35; position: relative; transition: background .3s, border-color .3s; }
   .tm .tm-h { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
-  .tm .tm-g { font-weight: 700; padding: 0 6px; border-radius: 6px; }
-  .tm .tm-g.m { background: rgba(59,130,246,.2); color: var(--masc); }
-  .tm .tm-g.f { background: rgba(232,121,160,.2); color: var(--fem); }
+  .tm .tm-g { font-weight: 800; padding: 1px 8px; border-radius: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: #fff; white-space: nowrap; }
+  .tm .tm-g.m { background: #2563eb; }
+  .tm.g-m { border-left: 4px solid #2563eb; }
+  .tm.g-f { border-left: 4px solid #db2777; }
+  .tm .tm-g.f { background: #db2777; }
   .tm .tm-t { display: flex; justify-content: space-between; gap: 8px; }
   .tm .tm-t span:first-child { overflow: hidden; text-overflow: ellipsis; }
   .tm .tm-t.win span:first-child { font-weight: 700; color: #fff; }
@@ -517,7 +528,7 @@
     <button class="tab-btn" data-tab="candidature" data-mode="inscriptions" onclick="showTab('candidature',this)">🤝 Candidature sélection</button>
     <!-- Onglets du tournoi -->
     <button class="tab-btn" data-i18n="n_home" data-tab="accueil" data-mode="tournoi" onclick="showTab('accueil',this)">🏆 Accueil</button>
-    <button class="tab-btn" data-i18n="n_terr" data-tab="terrains" data-mode="tournoi" onclick="showTab('terrains',this)">🏟 Terrains</button>
+    <button class="tab-btn" data-i18n="n_terr" data-tab="terrains" data-mode="tournoi" onclick="showTab('terrains',this)">🏟 Ordre des rencontres</button>
     <button class="tab-btn masc" data-i18n="n_t1m" data-tab="t1-masc" data-mode="tournoi" onclick="showTab('t1-masc',this)">Tour 1 – Masculin</button>
     <button class="tab-btn fem" data-i18n="n_t1f" data-tab="t1-fem" data-mode="tournoi" onclick="showTab('t1-fem',this)">Tour 1 – Féminin</button>
     <button class="tab-btn masc" data-i18n="n_t2m" data-tab="t2-masc" data-mode="tournoi" onclick="showTab('t2-masc',this)">Tour 2 – Masculin</button>
@@ -596,7 +607,7 @@
         </div>
 
         <div class="orga-note" id="orga-note" hidden>
-          <p><b>Accès organisateur.</b> Va dans l'onglet <b>🏟 Terrains</b>, choisis ta salle, puis appuie sur <b>▶ Lancer</b> au début de chaque match et sur <b>✓ Fini</b> à la fin. Tout le monde voit aussitôt le match en cours et le suivant.</p>
+          <p><b>Accès organisateur.</b> Va dans l'onglet <b>🏟 Ordre des rencontres</b>, choisis ta salle, puis appuie sur <b>▶ Lancer</b> au début de chaque match et sur <b>✓ Fini</b> à la fin. Tout le monde voit aussitôt le match en cours et le suivant.</p>
           <button class="btn-sm green" onclick="closeAdmin();showTab('terrains')">Aller aux terrains →</button>
         </div>
 
@@ -1144,7 +1155,7 @@
 
   <!-- SEARCH -->
   <div id="tab-terrains" class="tab-panel">
-    <div class="section-header"><h2>Ordre des matchs par terrain</h2><div class="section-line"></div></div>
+    <div class="section-header"><h2>Ordre des rencontres par terrain</h2><div class="section-line"></div></div>
     <div class="apercu-box" id="apercu-box" hidden>
       <div class="ap-head"><b>🧪 Mode aperçu</b> <span>réservé à l'admin · scores fictifs, rien n'est enregistré, le public ne voit rien</span></div>
       <div class="ap-ctrl">
@@ -1161,7 +1172,10 @@
       <div class="terr-salles" id="terr-salles"></div>
     </div>
     <div class="terr-tools">
-      <div class="search-bar" style="max-width:420px;margin:0"><span>🔍</span><input type="text" id="terr-team" placeholder="Surligner une équipe (matchs et arbitrages)…" oninput="renderTerrains()"></div>
+      <div class="terr-filtres">
+        <div class="terr-genre" id="terr-genre"><button data-g="" onclick="setTerrGenre('')">Tous</button><button data-g="m" class="m" onclick="setTerrGenre('m')">Masculin</button><button data-g="f" class="f" onclick="setTerrGenre('f')">Féminin</button></div>
+        <select id="terr-team" onchange="renderTerrains()" aria-label="Choisir une équipe"></select>
+      </div>
       <div class="terr-vue" id="terr-vue"><button data-v="col" onclick="setTerrVue('col')">▦ Colonnes</button><button data-v="liste" onclick="setTerrVue('liste')">☰ Liste</button></div>
       <div class="terr-legend"><span class="lg done">Joué</span><span class="lg live">En cours</span><span class="lg next">Prochaine rencontre</span><span class="lg todo">À venir</span><span class="lg arb">Arbitrage de l'équipe</span></div>
     </div>
@@ -1716,6 +1730,23 @@ async function setEtat(k, e) {
     alert('Pas enregistré : ' + err.message + (/tip_set_etat/.test(err.message) ? ' (le script SQL des terrains n\'a pas encore été lancé)' : ''));
   }
 }
+let TERR_GENRE = '';
+function setTerrGenre(g) { TERR_GENRE = g; renderTerrains(); }
+function terrEquipes() {
+  // toutes les équipes du tournoi (poules du 1er tour), par tableau
+  const out = { m: new Set(), f: new Set() };
+  [['m', 'masculine'], ['f', 'feminine']].forEach(([g, gk]) => DATA[gk].t1_pools.forEach(p => p.matches.forEach(m => { [m.team1, m.team2].forEach(t => { if (t && !isPH(t)) out[g].add(t); }); })));
+  return out;
+}
+function majTerrEquipes() {
+  const sel = document.getElementById('terr-team'), cur = sel.value;
+  const eq = terrEquipes(), coll = new Intl.Collator('fr');
+  const grp = (g, lib) => eq[g].size && (!TERR_GENRE || TERR_GENRE === g)
+    ? `<optgroup label="${lib}">${[...eq[g]].sort(coll.compare).map(t => `<option value="${g}|${esc(t)}">${esc(t)}</option>`).join('')}</optgroup>` : '';
+  const html = '<option value="">🔍 Suivre une équipe (matchs et arbitrages)…</option>' + grp('m', 'Masculin') + grp('f', 'Féminin');
+  if (sel.dataset.h !== html) { sel.innerHTML = html; sel.dataset.h = html; }
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : '';
+}
 let TERR_VUE = (() => { try { return localStorage.getItem('tip_terr_vue') || 'col'; } catch(e) { return 'col'; } })();
 let terrResizeT; addEventListener('resize', () => { clearTimeout(terrResizeT); terrResizeT = setTimeout(() => { if (document.getElementById('tab-terrains').classList.contains('active')) renderTerrains(); }, 200); });
 function setTerrVue(v) { TERR_VUE = v; try { localStorage.setItem('tip_terr_vue', v); } catch(e) {} renderTerrains(); }
@@ -1738,9 +1769,13 @@ function renderTerrains() {
     `<button class="terr-chip${sa === salleVue ? ' active' : ''}" onclick="TERR_SALLE=this.dataset.s;try{localStorage.setItem('tip_salle',TERR_SALLE)}catch(e){};renderTerrains()" data-s="${esc(sa)}">${sa ? esc(sa) : 'Toutes les salles'}</button>`).join('');
   grid.classList.toggle('compact', TERR_VUE === 'col');
   document.querySelectorAll('#terr-vue button').forEach(b => b.classList.toggle('active', b.dataset.v === TERR_VUE));
-  const q = norm(document.getElementById('terr-team').value);
+  majTerrEquipes();
+  document.querySelectorAll('#terr-genre button').forEach(b => b.classList.toggle('active', b.dataset.g === TERR_GENRE));
+  const [qg, qt] = (document.getElementById('terr-team').value || '|').split(/\|(.*)/s);
+  const q = qt || '';
   const nom = t => isPH(t) ? `<span class="ph">${esc(t || 'À déterminer')}</span>` : esc(t);
   const lancer = peutLancer();
+  const compact = TERR_VUE === 'col' && innerWidth <= 760;
   const parSalle = {};
   sessions.filter(x => !salleVue || x.salle === salleVue).forEach(x => (parSalle[x.salle] = parSalle[x.salle] || []).push(...x.terrains));
   grid.innerHTML = Object.entries(parSalle).map(([salle, terrains]) => `<div class="terr-salle"><h3>${esc(salle)}</h3><div class="terr-cols">${
@@ -1761,10 +1796,11 @@ function renderTerrains() {
         if (r.label) return `<div class="terr-label">${esc(r.label.replace(/REPRISE/i, 'Reprise').replace(/DIMANCHE/i, 'dimanche').replace(/\s+\d+\s+\w+$/, ''))}</div>`;
         k++;
         if (!it.x) return '';
+        if (TERR_GENRE && r.g !== TERR_GENRE) return '';
         const m = it.x.m, joue = !!m.winner;
         let cls = it.fini ? 'done' : it.enCours ? 'live' : i === prochain ? 'next' : 'todo';
         if (q) {
-          const jq = norm(m.team1).includes(q) || norm(m.team2).includes(q), arbitre = it.x.arb && norm(it.x.arb).includes(q);
+          const meme = r.g === qg, jq = meme && (m.team1 === q || m.team2 === q), arbitre = meme && it.x.arb === q;
           cls += jq ? ' hl' : arbitre ? ' hl-arb' : ' dim';
         }
         const w1 = joue && m.winner === m.team1, w2 = joue && m.winner === m.team2;
@@ -1774,17 +1810,18 @@ function renderTerrains() {
             ? `<button class="tm-btn ok" onclick="setEtat('${it.k}', 'termine')">✓ Fini</button><button class="tm-btn" onclick="setEtat('${it.k}', null)" title="Remettre à venir">↺</button>`
             : (TERR_VUE === 'col' && innerWidth <= 760 && i !== prochain) ? '' // en colonnes sur téléphone : bouton seulement sur le prochain match
             : `<button class="tm-btn go" onclick="setEtat('${it.k}', 'en_cours')">▶ Lancer</button>`;
-        return `<div class="tm ${cls}">
+        return `<div class="tm ${cls} g-${r.g}">
           ${cls.startsWith('live') ? '<div class="tm-tag live">● En cours</div>' : cls.startsWith('next') ? (TERR_VUE === 'col' && innerWidth <= 760 ? '<div class="tm-tag next">Prochain · prêts</div>' : '<div class="tm-tag next">Prochaine rencontre · préparez-vous</div>') : ''}
-          <div class="tm-h"><span>${k}. ${esc(it.x.titre)}</span><span class="tm-g ${r.g}">${r.g === 'm' ? 'M' : 'F'}</span></div>
+          <div class="tm-h"><span>${compact ? k + ' · ' + esc(it.x.titre.replace(/^Poule /, 'P.').replace(/^Match /, 'M')) : k + '. ' + esc(it.x.titre)}</span><span class="tm-g ${r.g}">${compact ? (r.g === 'm' ? 'Masc.' : 'Fém.') : (r.g === 'm' ? 'Masculin' : 'Féminin')}</span></div>
           <div class="tm-t${w1 ? ' win' : ''}"><span>${nom(m.team1)}</span><b>${joue ? m.score1 : ''}</b></div>
           <div class="tm-t${w2 ? ' win' : ''}"><span>${nom(m.team2)}</span><b>${joue ? m.score2 : ''}</b></div>
           ${it.x.arb ? `<div class="tm-arb">${TERR_VUE === 'col' && innerWidth <= 760 ? 'Arb.' : 'Arbitrage'} : ${nom(it.x.arb)}</div>` : ''}
           ${btns ? `<div class="tm-btns">${btns}</div>` : ''}
         </div>`;
       }).join('');
+      if (!items.replace(/<div class="terr-label">.*?<\/div>/g, '').trim()) return '';
       return `<div class="terr-col"><h4>Terrain ${t.num}</h4>${items}</div>`;
-    }).join('')}</div></div>`).join('') || '<div class="empty-state">Aucun match pour cette sélection.</div>';
+    }).join('')}</div></div>`).filter(h => h.includes('class="terr-col"')).join('') || '<div class="empty-state">Aucun match pour cette sélection.</div>';
 }
 // ======================== MODE APERÇU (admin) ========================
 // Joue le tournoi avec des scores fictifs, créneau par créneau (un créneau = un match sur chaque terrain),
