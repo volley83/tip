@@ -409,6 +409,14 @@
   .apercu-banner { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 9999; background: var(--accent); color: #111; font-weight: 700; font-size: 13px; padding: 8px 10px 8px 16px; border-radius: 24px; box-shadow: 0 4px 18px rgba(0,0,0,.4); display: flex; gap: 10px; align-items: center; white-space: nowrap; }
   .apercu-banner[hidden] { display: none; }
   .apercu-banner button { background: #111; color: #fff; border: 0; border-radius: 16px; padding: 4px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+  .tm-dep { font-size: 10px; font-weight: 700; color: #c4b5fd; margin-bottom: 2px; }
+  .tm-move { margin-top: 5px; width: 100%; background: transparent; border: 1px dashed var(--border); color: var(--text-muted); border-radius: 6px; padding: 3px; font: inherit; font-size: 11px; cursor: pointer; }
+  .tm-move:hover { color: var(--text); border-color: var(--accent); }
+  .tm[draggable="true"] { cursor: grab; }
+  .tm.drop-ok { box-shadow: 0 -4px 0 0 #c4b5fd; }
+  .terr-drop { border: 1px dashed var(--border); border-radius: 8px; padding: 10px; text-align: center; font-size: 11px; color: var(--text-muted); }
+  .terr-drop.drop-ok { border-color: #c4b5fd; color: #c4b5fd; background: rgba(196,181,253,.08); }
+  @media (hover: none) { .terr-drop { display: none; } }
   .terr-filtres { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .terr-genre { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   .terr-genre button { background: var(--surface); color: var(--text-muted); border: 0; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; }
@@ -1239,7 +1247,8 @@ let SETTINGS = {
   inscriptions_clubs: 'auto',   // 'auto' = ouverture à la date TIP.ouvertureInscriptions · 'ouvertes' · 'fermees'
   insc_places: { f: 40, m: 40 },  // places par tableau (inscriptions des clubs)
   insc_limite_2e: '2027-02-15',    // jusqu'à cette date : 2e équipe d'un club en liste d'attente
-  departage_b3: null,              // { m: [...], f: [...] } ordre choisi en cas d'égalité parfaite entre 3es
+  departage_b3: null,
+  deplacements: {},                // matchs changés de terrain : { session: { clé du match: { t: terrain, avant: clé ou null } } }              // { m: [...], f: [...] } ordre choisi en cas d'égalité parfaite entre 3es
 };
 
 async function sbFetch(method, path, body) {
@@ -1757,13 +1766,87 @@ function majTerrEquipes() {
 let TERR_VUE = (() => { try { return localStorage.getItem('tip_terr_vue') || 'col'; } catch(e) { return 'col'; } })();
 let terrResizeT; addEventListener('resize', () => { clearTimeout(terrResizeT); terrResizeT = setTimeout(() => { if (document.getElementById('tab-terrains').classList.contains('active')) renderTerrains(); }, 200); });
 function setTerrVue(v) { TERR_VUE = v; try { localStorage.setItem('tip_terr_vue', v); } catch(e) {} renderTerrains(); }
+// ---- Matchs déplacés de terrain (admin, accès complet) ----
+function sessionsAvecDeplacements(key) {
+  const base = STRUCT.sessions[key] || [];
+  const dep = (SETTINGS.deplacements || {})[key] || {};
+  const sess = base.map(x => ({ ...x, terrains: x.terrains.map(t => ({ ...t, rows: t.rows.map(r => r.label ? r : { ...r, orig: t.num }) })) }));
+  const terr = n => { for (const x of sess) for (const t of x.terrains) if (t.num === n) return t; return null; };
+  Object.entries(dep).forEach(([k, d]) => {
+    let slot = null;
+    sess.forEach(x => x.terrains.forEach(t => { const i = t.rows.findIndex(r => !r.label && slotKey(r) === k); if (i >= 0) slot = t.rows.splice(i, 1)[0]; }));
+    const cible = slot && terr(d.t);
+    if (!cible) return;
+    const j = d.avant ? cible.rows.findIndex(r => !r.label && slotKey(r) === d.avant) : -1;
+    if (j >= 0) cible.rows.splice(j, 0, slot); else cible.rows.push(slot);
+  });
+  return sess;
+}
+function peutDeplacer() { return adminLoggedIn && ADMIN_ROLE === 'full'; }
+async function deplacer(k, t, avant) {
+  const dep = JSON.parse(JSON.stringify(SETTINGS.deplacements || {}));
+  const sk = TERR_SESSION;
+  dep[sk] = dep[sk] || {};
+  if (t == null) delete dep[sk][k]; else dep[sk][k] = { t, avant: avant || null };
+  if (APERCU != null) { SETTINGS.deplacements = dep; renderTerrains(); return; }   // aperçu : rien n'est enregistré
+  try {
+    await sbRpc('set_setting', { pwd: ADMIN_PWD, k: 'deplacements', v: dep });
+    SETTINGS.deplacements = dep; renderTerrains();
+  } catch(e) { alert('Déplacement non enregistré : ' + e.message); }
+}
+function ouvrirDeplacement(k) {
+  const sess = sessionsAvecDeplacements(TERR_SESSION);
+  let slot = null, ici = null;
+  sess.forEach(x => x.terrains.forEach(t => t.rows.forEach(r => { if (!r.label && slotKey(r) === k) { slot = r; ici = t.num; } })));
+  if (!slot) return;
+  const x = terrMatch(slot);
+  let box = document.getElementById('dep-box');
+  if (!box) { box = document.createElement('div'); box.id = 'dep-box'; box.className = 'cand-detail'; box.addEventListener('click', ev => { if (ev.target === box) box.hidden = true; }); document.body.appendChild(box); }
+  const optsT = sess.map(se => `<optgroup label="${esc(se.salle)}">${se.terrains.map(t => `<option value="${t.num}"${t.num === ici ? ' selected' : ''}>Terrain ${t.num}</option>`).join('')}</optgroup>`).join('');
+  box.innerHTML = `<div class="cd-box" role="dialog" aria-modal="true" style="max-width:460px">
+    <div class="cd-head"><div><h3>Changer de terrain</h3><div style="color:var(--text-muted);font-size:13px">${esc(x.titre)} · ${esc(x.m.team1 || '?')} – ${esc(x.m.team2 || '?')}</div></div>
+      <button class="cd-close" onclick="document.getElementById('dep-box').hidden=true" aria-label="Fermer">×</button></div>
+    <div class="form-group"><label>Nouveau terrain</label><select id="dep-t" onchange="depPositions('${k}')">${optsT}</select></div>
+    <div class="form-group"><label>Place dans l'ordre du terrain</label><select id="dep-pos"></select></div>
+    <div class="admin-note">${APERCU != null ? 'Mode aperçu : le déplacement n\'est pas enregistré, il disparaît en quittant l\'aperçu.' : 'Le changement est visible par tous tout de suite (spectateurs et organisateurs).'}${slot.orig !== ici ? ' Terrain d\'origine : ' + slot.orig + '.' : ''}</div>
+    <div class="cd-actions">
+      ${(SETTINGS.deplacements || {})[TERR_SESSION] && SETTINGS.deplacements[TERR_SESSION][k] ? `<button class="btn-sm" onclick="deplacer('${k}', null);document.getElementById('dep-box').hidden=true">↩ Remettre à sa place d'origine</button>` : '<span></span>'}
+      <button class="btn-sm green" onclick="const v=document.getElementById('dep-pos').value;deplacer('${k}', +document.getElementById('dep-t').value, v);document.getElementById('dep-box').hidden=true">Enregistrer</button>
+    </div></div>`;
+  box.hidden = false;
+  depPositions(k);
+}
+function depPositions(k) {
+  const n = +document.getElementById('dep-t').value;
+  const sess = sessionsAvecDeplacements(TERR_SESSION);
+  let rows = [];
+  sess.forEach(x => x.terrains.forEach(t => { if (t.num === n) rows = t.rows.filter(r => !r.label && slotKey(r) !== k); }));
+  // par défaut : juste après le dernier match joué ou en cours du terrain
+  const etats = APERCU != null ? APERCU_ETATS : ETATS;
+  let def = '';
+  for (let i = rows.length - 1; i >= 0; i--) { const x = terrMatch(rows[i]); if (x && (x.m.winner || etats[slotKey(rows[i])])) { def = rows[i + 1] ? slotKey(rows[i + 1]) : ''; break; } if (i === 0) def = slotKey(rows[0]); }
+  document.getElementById('dep-pos').innerHTML = rows.map((r, i) => { const x = terrMatch(r); return `<option value="${slotKey(r)}"${slotKey(r) === def ? ' selected' : ''}>Avant le match ${i + 1} · ${esc(x ? x.titre : '')}${x && x.m.winner ? ' (joué)' : ''}</option>`; }).join('') + `<option value=""${def === '' ? ' selected' : ''}>À la fin du terrain</option>`;
+}
+// Glisser-déposer (ordinateur) : déposer sur un match = placer avant lui ; sur le bas d'une colonne = à la fin
+let DEP_DRAG = null;
+function depDragStart(ev, k) { DEP_DRAG = k; ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', k); }
+function depDrop(ev, t, avant) {
+  ev.preventDefault(); ev.stopPropagation();
+  document.querySelectorAll('.drop-ok').forEach(e => e.classList.remove('drop-ok'));
+  if (!DEP_DRAG || DEP_DRAG === avant) return;
+  const k = DEP_DRAG; DEP_DRAG = null;
+  deplacer(k, t, avant);
+}
+function depOver(ev) { if (!DEP_DRAG) return; ev.preventDefault(); ev.currentTarget.classList.add('drop-ok'); }
+function depLeave(ev) { ev.currentTarget.classList.remove('drop-ok'); }
+
 function renderTerrains() {
   const grid = document.getElementById('terr-grid');
   if (!grid || typeof STRUCT === 'undefined' || !STRUCT.sessions) return;
   if (!TERR_SESSION) TERR_SESSION = defaultTerrSession();
   if (TERR_SALLE === '' && !renderTerrains.init) { renderTerrains.init = true; try { TERR_SALLE = localStorage.getItem('tip_salle') || ''; } catch(e) {} }
   const etats = APERCU != null ? APERCU_ETATS : ETATS;
-  const sessions = STRUCT.sessions[TERR_SESSION] || [];
+  const sessions = sessionsAvecDeplacements(TERR_SESSION);
   const estFini = (r, m) => !!(m && m.winner) || etats[slotKey(r)] === 'termine';
   document.getElementById('terr-sessions').innerHTML = TERR_SESSIONS.filter(s => STRUCT.sessions[s.key]).map(s => {
     const slots = STRUCT.sessions[s.key].flatMap(x => x.terrains.flatMap(t => t.rows.filter(r => !r.label)));
@@ -1782,6 +1865,7 @@ function renderTerrains() {
   const nom = t => isPH(t) ? `<span class="ph">${esc(t || 'À déterminer')}</span>` : esc(t);
   const lancer = peutLancer();
   const compact = TERR_VUE === 'col' && innerWidth <= 760;
+  const dep = peutDeplacer();
   const parSalle = {};
   sessions.filter(x => !salleVue || x.salle === salleVue).forEach(x => (parSalle[x.salle] = parSalle[x.salle] || []).push(...x.terrains));
   grid.innerHTML = Object.entries(parSalle).map(([salle, terrains]) => `<div class="terr-salle"><h3>${esc(salle)}</h3><div class="terr-cols">${
@@ -1818,17 +1902,22 @@ function renderTerrains() {
             ? `<button class="tm-btn ok" onclick="setEtat('${it.k}', 'termine')">✓ Fini</button><button class="tm-btn" onclick="setEtat('${it.k}', null)" title="Remettre à venir">↺</button>`
             : (TERR_VUE === 'col' && innerWidth <= 760 && i !== prochain) ? '' // en colonnes sur téléphone : bouton seulement sur le prochain match
             : `<button class="tm-btn go" onclick="lancer('${it.k}', '${enCoursTerrain}')">▶ Lancer</button>`;
-        return `<div class="tm ${cls} g-${r.g}">
+        const deplace = r.orig !== t.num;
+        const dnd = dep ? ` draggable="true" ondragstart="depDragStart(event,'${it.k}')" ondragover="depOver(event)" ondragleave="depLeave(event)" ondrop="depDrop(event,${t.num},'${it.k}')"` : '';
+        return `<div class="tm ${cls} g-${r.g}"${dnd}>
+          ${deplace ? `<div class="tm-dep">↪ déplacé (prévu terrain ${r.orig})</div>` : ''}
           ${cls.startsWith('live') ? '<div class="tm-tag live">● En cours</div>' : cls.startsWith('next') ? (TERR_VUE === 'col' && innerWidth <= 760 ? '<div class="tm-tag next">Prochain · prêts</div>' : '<div class="tm-tag next">Prochaine rencontre · préparez-vous</div>') : ''}
           <div class="tm-h"><span>${compact ? k + ' · ' + esc(it.x.titre.replace(/^Poule /, 'P.').replace(/^Match /, 'M')) : k + '. ' + esc(it.x.titre)}</span><span class="tm-g ${r.g}">${compact ? (r.g === 'm' ? 'Masc.' : 'Fém.') : (r.g === 'm' ? 'Masculin' : 'Féminin')}</span></div>
           <div class="tm-t${w1 ? ' win' : ''}"><span>${nom(m.team1)}</span><b>${joue ? m.score1 : ''}</b></div>
           <div class="tm-t${w2 ? ' win' : ''}"><span>${nom(m.team2)}</span><b>${joue ? m.score2 : ''}</b></div>
           ${it.x.arb ? `<div class="tm-arb">${TERR_VUE === 'col' && innerWidth <= 760 ? 'Arb.' : 'Arbitrage'} : ${nom(it.x.arb)}</div>` : ''}
           ${btns ? `<div class="tm-btns">${btns}</div>` : ''}
+          ${dep ? `<button class="tm-move" onclick="ouvrirDeplacement('${it.k}')" title="Changer de terrain">⇄ terrain</button>` : ''}
         </div>`;
       }).join('');
       if (!items.replace(/<div class="terr-label">.*?<\/div>/g, '').trim()) return '';
-      return `<div class="terr-col"><h4>Terrain ${t.num}</h4>${items}</div>`;
+      const fin = dep ? `<div class="terr-drop" ondragover="depOver(event)" ondragleave="depLeave(event)" ondrop="depDrop(event,${t.num},'')">déposer ici : fin du terrain ${t.num}</div>` : '';
+      return `<div class="terr-col"><h4>Terrain ${t.num}</h4>${items}${fin}</div>`;
     }).join('')}</div></div>`).filter(h => h.includes('class="terr-col"')).join('') || '<div class="empty-state">Aucun match pour cette sélection.</div>';
 }
 // ======================== MODE APERÇU (admin) ========================
@@ -1909,6 +1998,7 @@ function apercuMaj() {
   document.getElementById('apercu-banner-pos').textContent = on ? APERCU + '/' + cr.length : '';
 }
 function apercuApplique() {
+  if (DEP_REEL === null) DEP_REEL = JSON.parse(JSON.stringify(SETTINGS.deplacements || {}));
   DATA = apercuData(APERCU);
   APERCU_ETATS = {};
   const suivant = apercuCreneaux()[APERCU];
@@ -1917,6 +2007,7 @@ function apercuApplique() {
   renderAllPools(); renderClassement(); renderFinales(); renderT3(); renderTerrains();
   apercuMaj();
 }
+let DEP_REEL = null;   // déplacements réels, mis de côté pendant l'aperçu
 function apercuEtape(v) { if (v === '') return apercuStop(); if (v === 'x') return; APERCU = parseInt(v, 10); apercuApplique(); }
 function apercuPas(d) {
   const max = apercuCreneaux().length;
@@ -1925,6 +2016,7 @@ function apercuPas(d) {
 }
 async function apercuStop() {
   APERCU = null;
+  if (DEP_REEL !== null) { SETTINGS.deplacements = DEP_REEL; DEP_REEL = null; }
   DATA = freshData(); applyScores(DATA, await loadScoresFromDB());
   TERR_SESSION = null;
   renderAllPools(); renderClassement(); renderFinales(); renderT3(); renderTerrains();
@@ -3333,6 +3425,7 @@ async function init() {
   setInterval(async () => {
     if (APERCU != null) return;
     await loadEtats();
+    if (!adminLoggedIn) await loadSettings();   // matchs déplacés de terrain
     if (document.getElementById('tab-terrains').classList.contains('active')) renderTerrains();
   }, 15000);
 
