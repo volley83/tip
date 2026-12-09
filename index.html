@@ -1159,7 +1159,7 @@
   <div id="tab-terrains" class="tab-panel">
     <div class="section-header"><h2>Ordre des rencontres par terrain</h2><div class="section-line"></div></div>
     <div class="apercu-box" id="apercu-box" hidden>
-      <div class="ap-head"><b>🧪 Mode aperçu</b> <span>réservé à l'admin · scores fictifs, rien n'est enregistré, le public ne voit rien</span></div>
+      <div class="ap-head"><b>🧪 Mode aperçu</b> <span>réservé au Comité · scores fictifs ; les boutons ▶ Lancer / ✓ Fini s'essaient ici sans rien enregistrer ; le public ne voit rien</span></div>
       <div class="ap-ctrl">
         <select id="apercu-etape" onchange="apercuEtape(this.value)"></select>
         <button class="btn-sm" onclick="apercuPas(-1)" title="Reculer d'un créneau">◀ créneau</button>
@@ -1720,8 +1720,17 @@ async function loadEtats() {
     ETATS = o;
   } catch(e) { /* table pas encore créée : on se contente des scores */ }
 }
-function peutLancer() { return adminLoggedIn && ['orga', 'full', 'scores'].includes(ADMIN_ROLE) && APERCU == null; }
+function peutLancer() { return adminLoggedIn && ['orga', 'full', 'scores'].includes(ADMIN_ROLE); }
+// Lancer un match termine automatiquement le match encore « en cours » sur le même terrain
+async function lancer(k, autres) {
+  for (const a of (autres || '').split(',').filter(Boolean)) await setEtat(a, 'termine');
+  await setEtat(k, 'en_cours');
+}
 async function setEtat(k, e) {
+  if (APERCU != null) {   // aperçu : on essaie les boutons sans rien enregistrer
+    if (e) APERCU_ETATS[k] = e; else delete APERCU_ETATS[k];
+    renderTerrains(); return;
+  }
   const avant = ETATS[k];
   if (e) ETATS[k] = e; else delete ETATS[k];
   renderTerrains();
@@ -1788,6 +1797,7 @@ function renderTerrains() {
       let prochain = infos.findIndex((it, i) => i > dernier && it.x && !it.fini && !it.enCours);
       if (prochain < 0) prochain = infos.findIndex(it => it.x && !it.fini && !it.enCours);
       let k = 0;
+      const enCoursTerrain = infos.filter(it => it.enCours).map(it => it.k).join(',');
       const items = infos.map((it, i) => {
         const r = it.r;
         if (r.label) return `<div class="terr-label">${esc(r.label.replace(/REPRISE/i, 'Reprise').replace(/DIMANCHE/i, 'dimanche').replace(/\s+\d+\s+\w+$/, ''))}</div>`;
@@ -1807,7 +1817,7 @@ function renderTerrains() {
           : it.enCours
             ? `<button class="tm-btn ok" onclick="setEtat('${it.k}', 'termine')">✓ Fini</button><button class="tm-btn" onclick="setEtat('${it.k}', null)" title="Remettre à venir">↺</button>`
             : (TERR_VUE === 'col' && innerWidth <= 760 && i !== prochain) ? '' // en colonnes sur téléphone : bouton seulement sur le prochain match
-            : `<button class="tm-btn go" onclick="setEtat('${it.k}', 'en_cours')">▶ Lancer</button>`;
+            : `<button class="tm-btn go" onclick="lancer('${it.k}', '${enCoursTerrain}')">▶ Lancer</button>`;
         return `<div class="tm ${cls} g-${r.g}">
           ${cls.startsWith('live') ? '<div class="tm-tag live">● En cours</div>' : cls.startsWith('next') ? (TERR_VUE === 'col' && innerWidth <= 760 ? '<div class="tm-tag next">Prochain · prêts</div>' : '<div class="tm-tag next">Prochaine rencontre · préparez-vous</div>') : ''}
           <div class="tm-h"><span>${compact ? k + ' · ' + esc(it.x.titre.replace(/^Poule /, 'P.').replace(/^Match /, 'M')) : k + '. ' + esc(it.x.titre)}</span><span class="tm-g ${r.g}">${compact ? (r.g === 'm' ? 'Masc.' : 'Fém.') : (r.g === 'm' ? 'Masculin' : 'Féminin')}</span></div>
@@ -1867,7 +1877,7 @@ function terrMatchIn(data, slot) { const keep = DATA; DATA = data; try { return 
 function apercuInit() {
   const box = document.getElementById('apercu-box');
   if (!box) return;
-  box.hidden = !adminLoggedIn || ADMIN_ROLE === 'orga' || typeof STRUCT === 'undefined';
+  box.hidden = !adminLoggedIn || typeof STRUCT === 'undefined';
   if (box.hidden) return;
   const cr = apercuCreneaux(), sel = document.getElementById('apercu-etape');
   const opts = [['', '— Vraies données (pas d\'aperçu) —'], [0, 'Début du tournoi (aucun score)']];
