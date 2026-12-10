@@ -2900,7 +2900,7 @@ function showAdminPane(name) {
   document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t.dataset.pane === name));
   document.querySelectorAll('.admin-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + name));
   if (name === 'cand') loadCandidatures();
-  if (name === 'insc') { loadEquipes(); renderInscEtat(); }
+  if (name === 'insc') { loadEquipes(); renderInscEtat(); if (ADMIN_ROLE === 'full') promouvoir(false); }
   if (name === 'arch') fillAdminSettings();
   if (name === 'scores') updateTourOptions();
 }
@@ -3012,6 +3012,8 @@ function newInscription() {
   document.getElementById('insc-done').hidden = true; form.hidden = false;
 }
 
+// avant la fin de la règle « 1 équipe par club » ?
+function avantLim2e() { return new Date() < new Date((SETTINGS.insc_limite_2e || '2027-02-15') + 'T00:00:00'); }
 // ---- Liste publique des équipes inscrites (page d'accueil et onglet Inscriptions) ----
 let LISTE_EQ = null;
 async function loadListeEquipes() {
@@ -3028,8 +3030,8 @@ function renderListeEquipes() {
     const eq = LISTE_EQ.filter(e => e.genre === g);
     const par = st => eq.filter(e => e.statut === st).sort((a, b) => new Date(a.ordre) - new Date(b.ordre));
     const val = par('validee'), att = par('attente');
-    // liste d'attente : 1res équipes d'un club d'abord, puis 2es équipes, dans l'ordre d'inscription
-    const liste = par('liste').sort((a, b) => (a.numero > 1) - (b.numero > 1) || new Date(a.ordre) - new Date(b.ordre));
+    // liste d'attente : avant la date limite, 1res équipes d'abord ; ensuite, ordre d'inscription
+    const liste = par('liste').sort((a, b) => avantLim2e() && ((a.numero > 1) - (b.numero > 1)) || new Date(a.ordre) - new Date(b.ordre));
     const places = parseInt(pl[g], 10) || 0;
     const nom = e => e.nom_equipe || (e.club + (e.nb_club > 1 ? ' ' + (ROM[e.numero] || e.numero) : ''));
     const lieu = e => [e.ville, e.pays && !/^france$/i.test(e.pays) ? e.pays : ''].filter(Boolean).join(' · ');
@@ -3132,7 +3134,7 @@ function renderEquipes() {
   // rang dans la liste d'attente (par tableau, ordre d'arrivée)
   const rangAtt = {};
   ['f', 'm'].forEach(g => EQUIPES.filter(e => e.genre === g && e.statut === 'Liste d\'attente')
-    .sort((a, b) => (a.numero > 1) - (b.numero > 1) || new Date(a.created_at) - new Date(b.created_at))
+    .sort((a, b) => avantLim2e() && ((a.numero > 1) - (b.numero > 1)) || new Date(a.created_at) - new Date(b.created_at))
     .forEach((e, i) => rangAtt[e.id] = i + 1));
   list.innerHTML = rows.map(e => `
     <div class="cand-item clickable${e.statut === 'Annulée' ? ' eq-annulee' : ''}" onclick="openEquipe(${e.id})">

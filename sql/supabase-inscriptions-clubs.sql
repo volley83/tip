@@ -184,8 +184,9 @@ $$;
 grant execute on function tip_liste_publique(int) to anon;
 
 -- Faire monter la liste d'attente quand des places se libèrent (accès complet).
--- Ordre : les 1res équipes d'un club d'abord, puis les 2es équipes (qui ne montent qu'à partir
--- de la date de fin de la règle « 1 équipe par club »), chacune dans l'ordre d'inscription.
+-- Avant la date de fin de la règle « 1 équipe par club » : seules les 1res équipes montent, dans l'ordre d'inscription.
+-- À partir de cette date : tout le monde dans l'ordre d'inscription (les 2es équipes en attente
+-- prennent les places libres, une 1re équipe arrivée après passe derrière).
 create or replace function tip_promouvoir(pwd text, ed int)
 returns setof tip_equipes
 language plpgsql security definer set search_path = public as $$
@@ -200,7 +201,7 @@ begin
       exit when (select count(*) from tip_equipes where edition = ed and genre = g and statut = 'Inscrite') >= coalesce((places->>g)::int, 40);
       select * into nxt from tip_equipes
         where edition = ed and genre = g and statut = 'Liste d''attente' and (numero = 1 or current_date >= lim)
-        order by (numero > 1), created_at, id limit 1;
+        order by (current_date < lim and numero > 1), created_at, id limit 1;
       exit when nxt.id is null;
       update tip_equipes set statut = 'Inscrite' where id = nxt.id;
       nxt.statut := 'Inscrite';
