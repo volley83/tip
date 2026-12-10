@@ -40,14 +40,17 @@ En ligne : https://volley83.github.io/tip/
 ### Nouvelles fonctionnalités à construire
 - [ ] **Fiche de composition des équipes**
   - Formulaire rempli par le club, une fiche par équipe : **4 joueurs ou joueuses au maximum + 1 entraîneur**.
-  - Joueurs : nom, prénom, date de naissance, numéro de licence, taille de t-shirt (menu déroulant) → **obligatoires** ; numéro de maillot → **facultatif** (souvent pas connu à l'inscription : s'il était obligatoire, ils mettraient n'importe quoi).
+  - Joueurs : nom, prénom, date de naissance, numéro de licence, taille de t-shirt (menu déroulant : 8 ans, 12 ans, 16 ans, S, M, L, XL, XXL — liste à confirmer quand le modèle de t-shirt sera choisi) → **obligatoires** ; numéro de maillot → **facultatif** (souvent pas connu à l'inscription : s'il était obligatoire, ils mettraient n'importe quoi).
   - Entraîneur : nom, prénom, numéro de licence, taille de t-shirt (pas de date de naissance, pas de numéro de maillot).
   - Numéro de maillot sur 2 colonnes : une case à cocher « numéro différent le dimanche » ouvre la colonne du dimanche (la plupart des équipes ont le même numéro les 2 jours).
   - Modifiable dans l'espace admin **et** avec un **nouvel accès organisateur « accueil des équipes »** : le jour du tournoi, au contrôle des licences, corriger une faute de frappe, ajouter les numéros de maillot, puis **valider la fiche** (présence).
   - **Impression** des fiches choisies (une, plusieurs ou toutes) : sert pour les finales et la présentation des équipes.
   - Quand toutes les fiches sont validées (samedi matin, à l'accueil) : sortir automatiquement **les 2 plus jeunes garçons et les 2 plus jeunes filles** (récompensés le dimanche à la fin), pour les identifier tout de suite.
 - [ ] **Vote meilleur joueur / meilleure joueuse** (lié à la fiche de composition)
-  - Chaque équipe vote : elle choisit dans un menu déroulant le club puis l'équipe, et le formulaire propose les 3 ou 4 joueurs de cette équipe affichés **numéro de maillot + prénom seulement** (pas de nom de famille).
-  - 3 choix par vote : 1er = **5 points**, 2e = **3 points**, 3e = **1 point**.
-  - Fichier résultat : classement des enfants par points (garçons et filles), les **3 premiers forment « l'équipe de rêve »**.
+  - Les équipes filles votent pour les filles, les équipes garçons pour les garçons → **2 équipes de rêve de 3 joueurs** (une féminine, une masculine).
+  - Chaque équipe vote **une seule fois**, grâce à un **petit code par équipe** remis par l'organisation, qui valide le formulaire. Au plus 40 votes par tableau (les équipes inscrites).
+  - **Vote anonyme** : le code sert seulement à empêcher un 2e vote ; on ne peut pas savoir qui a voté pour qui (le vote n'est pas relié à l'équipe qui vote).
+  - Le formulaire : choix du club puis de l'équipe dans un menu déroulant, puis les 3 ou 4 joueurs de cette équipe affichés **numéro de maillot + prénom seulement** (pas de nom de famille).
+  - 3 choix par vote : 1er = **5 points**, 2e = **3 points**, 3e = **1 point**. Une équipe **peut** voter pour ses propres joueurs.
+  - Fichier résultat : classement des enfants par points, par tableau ; les **3 premiers** forment l'équipe de rêve.
 - [ ] **Avis des délégations** : questionnaire de satisfaction après le tournoi.
