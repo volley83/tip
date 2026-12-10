@@ -500,6 +500,24 @@
   .tm.hl-arb { outline: 2px dashed var(--accent); opacity: 1; }
   .tm.dim { opacity: .3; }
   .terr-label { font-size: 12px; text-align: center; color: var(--accent); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 4px 0; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); }
+  .liste-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 30px; }
+  @media (max-width: 800px) { .liste-eq { grid-template-columns: 1fr; } }
+  .le-tab { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .le-tab h3 { margin: 0; padding: 12px 16px; font-family: 'Barlow Condensed',sans-serif; font-size: 20px; letter-spacing: 1px; text-transform: uppercase; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .le-tab.m h3 { background: rgba(37,99,235,.18); border-bottom: 3px solid #2563eb; }
+  .le-tab.f h3 { background: rgba(219,39,119,.15); border-bottom: 3px solid #db2777; }
+  .le-tab h3 small { font-family: 'Inter',sans-serif; font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--text-muted); font-weight: 400; }
+  .le-row { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; padding: 8px 14px; border-top: 1px solid rgba(255,255,255,.05); font-size: 14px; }
+  .le-row .n { color: var(--text-muted); font-variant-numeric: tabular-nums; font-size: 12px; text-align: right; }
+  .le-row .nm b { font-weight: 600; } .le-row .nm small { display: block; color: var(--text-muted); font-size: 11.5px; }
+  .le-st { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 10px; white-space: nowrap; }
+  .le-st.ok { background: rgba(34,197,94,.18); color: #4ade80; }
+  .le-st.wait { background: rgba(245,158,11,.15); color: var(--accent); }
+  .le-st.list { background: rgba(255,255,255,.07); color: var(--text-muted); }
+  .le-row.attente .nm b { font-weight: 500; color: var(--text-muted); }
+  .le-sep { padding: 6px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); background: rgba(255,255,255,.03); border-top: 1px solid var(--border); }
+  .le-sep.limite { color: #f87171; background: rgba(239,68,68,.08); border-top: 2px dashed rgba(239,68,68,.6); }
+  .le-vide { padding: 14px 16px; color: var(--text-muted); font-size: 13px; }
   .insc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .insc-stats .is-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
   .insc-stats .is-t { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
@@ -603,6 +621,7 @@
             </select>
             <span class="admin-note" id="insc-state-note"></span>
           </div>
+          <label class="pf-check" style="margin:4px 0 14px"><input type="checkbox" id="set-liste-pub" onchange="saveSetting('liste_equipes_publique', this.checked).then(renderListeEquipes)"><span>Afficher la liste des équipes inscrites sur la page d'accueil (validées en premier, puis en attente de paiement). Décoche après le tirage des poules si besoin.</span></label>
           <div class="form-row">
             <div class="form-group"><label>Places · tournoi féminin</label><input type="number" id="set-places-f" min="0" max="200"></div>
             <div class="form-group"><label>Places · tournoi masculin</label><input type="number" id="set-places-m" min="0" max="200"></div>
@@ -817,6 +836,11 @@
       <p class="note" style="margin-top:14px">Toutes les équipes doivent être présentes au plus tard le <span data-cfg="jour1min"></span> à 9h. Horaires indicatifs, notamment pour les finales et la cérémonie.</p>
     </div>
 
+    <div class="liste-eq-wrap" hidden>
+      <div class="section-header"><h2 data-i18n="le_h">Équipes inscrites</h2><div class="section-line"></div></div>
+      <p class="pub-lead liste-eq-lead" data-i18n="le_lead">Les équipes sont classées dans l'ordre de validation de leur inscription (à réception du paiement). Les inscriptions en attente de paiement intègrent la liste au fur et à mesure : une équipe qui tarde à régler peut se faire dépasser.</p>
+      <div class="liste-eq"></div>
+    </div>
     <div class="section-header" data-i18n="p_h_deroul"><h2>Déroulement sportif</h2><div class="section-badge">Masculin et féminin</div><div class="section-line"></div></div>
     <div class="info-card" data-i18n="p_phases">
       <div class="phase-list">
@@ -955,6 +979,11 @@
         </form>
         <div class="pub-form insc-done" id="insc-done" hidden></div>
       </div>
+    </div>
+    <div class="liste-eq-wrap" hidden>
+      <div class="section-header"><h2 data-i18n="le_h">Équipes inscrites</h2><div class="section-line"></div></div>
+      <p class="pub-lead liste-eq-lead" data-i18n="le_lead">Les équipes sont classées dans l'ordre de validation de leur inscription (à réception du paiement). Les inscriptions en attente de paiement intègrent la liste au fur et à mesure : une équipe qui tarde à régler peut se faire dépasser.</p>
+      <div class="liste-eq"></div>
     </div>
   </div>
 
@@ -1251,7 +1280,8 @@ let SETTINGS = {
   insc_places: { f: 40, m: 40 },  // places par tableau (inscriptions des clubs)
   insc_limite_2e: '2027-02-15',    // jusqu'à cette date : 2e équipe d'un club en liste d'attente
   departage_b3: null,
-  deplacements: {},                // matchs changés de terrain : { session: { clé du match: { t: terrain, avant: clé ou null } } }              // { m: [...], f: [...] } ordre choisi en cas d'égalité parfaite entre 3es
+  deplacements: {},
+  liste_equipes_publique: true,    // liste des équipes inscrites sur la page d'accueil                // matchs changés de terrain : { session: { clé du match: { t: terrain, avant: clé ou null } } }              // { m: [...], f: [...] } ordre choisi en cas d'égalité parfaite entre 3es
 };
 
 async function sbFetch(method, path, body) {
@@ -2825,6 +2855,7 @@ function fillAdminSettings() {
   const pl = SETTINGS.insc_places || { f: 40, m: 40 };
   document.getElementById('set-places-f').value = pl.f; document.getElementById('set-places-m').value = pl.m;
   document.getElementById('set-limite-2e').value = SETTINGS.insc_limite_2e || '2027-02-15';
+  document.getElementById('set-liste-pub').checked = SETTINGS.liste_equipes_publique !== false;
   document.getElementById('set-insc-clubs').value = SETTINGS.inscriptions_clubs || 'auto';
   document.getElementById('opt-insc-auto').textContent = 'Automatique : ouverture le ' + TIP.ouvertureInscriptionsTxt;
   const st = clubsInscriptionState();
@@ -2958,12 +2989,43 @@ function showInscDone(p, res) {
     <button class="btn-sm" style="align-self:flex-start" onclick="newInscription()">${esc(t('js_i_again', 'Inscrire un autre club'))}</button>`;
   form.hidden = true; box.hidden = false;
   box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  loadPlaces();
+  loadPlaces(); loadListeEquipes();
 }
 function newInscription() {
   const form = document.getElementById('insc-form');
   form.reset(); inscType();
   document.getElementById('insc-done').hidden = true; form.hidden = false;
+}
+
+// ---- Liste publique des équipes inscrites (page d'accueil et onglet Inscriptions) ----
+let LISTE_EQ = null;
+async function loadListeEquipes() {
+  try { LISTE_EQ = await sbRpc('tip_liste_publique', { ed: TIP.edition }) || []; } catch(e) { LISTE_EQ = null; }
+  renderListeEquipes();
+}
+function renderListeEquipes() {
+  const visible = SETTINGS.liste_equipes_publique !== false && LISTE_EQ && LISTE_EQ.length > 0 && clubsInscriptionState() !== 'soon';
+  document.querySelectorAll('.liste-eq-wrap').forEach(w => w.hidden = !visible);
+  if (!visible) return;
+  const ROM = ['', 'I', 'II', 'III', 'IV'];
+  const pl = SETTINGS.insc_places || { f: 40, m: 40 };
+  const html = [['m', t('js_i_tab_m', 'Tournoi masculin')], ['f', t('js_i_tab_f', 'Tournoi féminin')]].map(([g, lib]) => {
+    const eq = LISTE_EQ.filter(e => e.genre === g);
+    const par = st => eq.filter(e => e.statut === st).sort((a, b) => new Date(a.ordre) - new Date(b.ordre));
+    const val = par('validee'), att = par('attente'), liste = par('liste');
+    const places = parseInt(pl[g], 10) || 0;
+    const nom = e => e.nom_equipe || (e.club + (e.nb_club > 1 ? ' ' + (ROM[e.numero] || e.numero) : ''));
+    const lieu = e => [e.ville, e.pays && !/^france$/i.test(e.pays) ? e.pays : ''].filter(Boolean).join(' · ');
+    let n = 0, rows = '';
+    const ligne = (e, cls, st, lib) => { n++; return `<div class="le-row ${cls}"><span class="n">${n}</span><span class="nm"><b>${esc(nom(e))}</b>${lieu(e) ? `<small>${esc(lieu(e))}</small>` : ''}</span><span class="le-st ${st}">${lib}</span></div>`; };
+    val.forEach(e => { rows += ligne(e, '', 'ok', t('le_ok', '✓ Validée')); if (n === places) rows += `<div class="le-sep limite">${t('le_limite', 'Limite des {n} places', { n: places })}</div>`; });
+    if (att.length) rows += `<div class="le-sep">${t('le_sep_att', 'En attente de validation (paiement)')}</div>`;
+    att.forEach(e => { rows += ligne(e, 'attente', 'wait', t('le_att', 'En attente')); if (n === places) rows += `<div class="le-sep limite">${t('le_limite', 'Limite des {n} places', { n: places })}</div>`; });
+    if (liste.length) rows += `<div class="le-sep">${t('le_sep_liste', 'Liste d\'attente')}</div>`;
+    liste.forEach((e, i) => { n++; rows += `<div class="le-row attente"><span class="n">${i + 1}</span><span class="nm"><b>${esc(nom(e))}</b>${lieu(e) ? `<small>${esc(lieu(e))}</small>` : ''}</span><span class="le-st list">${t('le_list', 'Liste d\'attente')}</span></div>`; });
+    return `<div class="le-tab ${g}"><h3>${esc(lib)}<small>${t('le_count', '{v} validée(s) · {a} en attente · {p} places', { v: val.length, a: att.length, p: places })}</small></h3>${rows || `<div class="le-vide">${t('le_vide', 'Aucune équipe pour le moment.')}</div>`}</div>`;
+  }).join('');
+  document.querySelectorAll('.liste-eq').forEach(el => el.innerHTML = html);
 }
 
 // ======================== CANDIDATURES DES SÉLECTIONS ========================
@@ -3114,7 +3176,7 @@ async function setEquipe(id, p) {
     await sbRpc('tip_admin_equipe', { pwd: ADMIN_PWD, eid: id, p });
     const e = EQUIPES.find(x => x.id === id); if (e) Object.assign(e, p);
     if (e && p.statut && p.statut !== 'Inscrite' && e.paye === undefined) e.paye = false;
-    renderEquipes();
+    renderEquipes(); loadListeEquipes();
     showMsg('eq-msg', '✓ Enregistré', true);
   } catch(err) { showMsg('eq-msg', 'Échec : ' + err.message, false); renderEquipes(); }
 }
@@ -3430,6 +3492,7 @@ async function init() {
   document.getElementById('f-pool').addEventListener('change', updateMatchOptions);
   document.getElementById('f-match').addEventListener('change', updateScoreDisplay);
 
+  loadListeEquipes();
   // États des terrains (gymnases) : toutes les 15 secondes, pour tout le monde
   await loadEtats(); renderTerrains();
   setInterval(async () => {

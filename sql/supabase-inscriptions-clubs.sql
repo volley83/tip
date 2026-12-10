@@ -29,6 +29,9 @@ create table if not exists tip_equipes (
   nom_equipe    text                               -- nom affiché dans le tournoi (ex. « Draguignan Var VB II »)
 );
 create index if not exists tip_equipes_ed on tip_equipes (edition, genre);
+-- date de validation du paiement : ordre des équipes validées dans la liste publique
+alter table tip_equipes add column if not exists paye_le timestamptz;
+update tip_equipes set paye_le = created_at where paye and paye_le is null;
 alter table tip_equipes enable row level security;
 revoke all on tip_equipes from anon, authenticated;
 
@@ -146,6 +149,8 @@ begin
   if p ? 'supprimer' then delete from tip_equipes where id = eid; return; end if;
   update tip_equipes set
     statut      = coalesce(p->>'statut', statut),
+    paye_le     = case when (p->>'paye')::boolean is true and not paye then now()
+                       when (p->>'paye')::boolean is false then null else paye_le end,
     paye        = coalesce((p->>'paye')::boolean, paye),
     note_admin  = case when p ? 'note_admin' then nullif(p->>'note_admin','') else note_admin end,
     nom_equipe  = case when p ? 'nom_equipe' then nullif(p->>'nom_equipe','') else nom_equipe end,
@@ -158,3 +163,19 @@ begin
   where id = eid;
 end $$;
 grant execute on function tip_admin_equipe(text, bigint, jsonb) to anon;
+
+-- Liste publique des équipes (page d'accueil) : nom du club, ville, pays et statut seulement
+--   validee = inscrite et payée · attente = inscrite, paiement pas encore validé · liste = liste d'attente
+create or replace function tip_liste_publique(ed int)
+returns table (genre text, club text, numero int, nb_club int, nom_equipe text, ville text, pays text, statut text, ordre timestamptz)
+language sql security definer set search_path = public as $$
+  select e.genre, e.club, e.numero,
+         (select count(*)::int from tip_equipes x where x.edition = e.edition and x.genre = e.genre and x.club_cle = e.club_cle and x.statut <> 'Annulée'),
+         e.nom_equipe, e.ville, e.pays,
+         case when e.statut = 'Liste d''attente' then 'liste' when e.paye then 'validee' else 'attente' end,
+         case when e.statut = 'Inscrite' and e.paye then coalesce(e.paye_le, e.created_at) else e.created_at end
+  from tip_equipes e
+  where e.edition = ed and e.statut <> 'Annulée'
+  order by e.genre, 8, 9;
+$$;
+grant execute on function tip_liste_publique(int) to anon;

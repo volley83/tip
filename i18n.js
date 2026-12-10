@@ -198,6 +198,7 @@ en: {
   js_i_st_ok: 'Registered · awaiting payment', js_i_st_wait: 'Waiting list', js_i_ok_h: '✓ Registration received, thank you!', js_i_team_n: 'team {n}',
   js_i_ok_pay: 'To confirm your registration, please pay the entry fee: <b>{prix} per team</b>, i.e. <b>{total}</b>.', js_i_pay: '💳 Pay the entry fee online ↗',
   js_i_ok_wait: 'Teams on the waiting list should not pay yet: we will contact you as soon as a place becomes available.', js_i_ok_mail: 'Any question: contact@volley83.fr', js_i_again: 'Register another club',
+  le_h: 'Registered teams', le_lead: 'Teams are listed in the order their registration was confirmed (on receipt of payment). Registrations awaiting payment join the list as they are confirmed: a team that is slow to pay may be overtaken.', le_ok: '✓ Confirmed', le_att: 'Pending', le_list: 'Waiting list', le_sep_att: 'Awaiting confirmation (payment)', le_sep_liste: 'Waiting list', le_limite: '{n}-place limit', le_count: '{v} confirmed · {a} pending · {p} places', le_vide: 'No team yet.',
   js_c_sending: 'Sending…', js_c_submit: 'Send application',
   js_c_ok: '✓ Application received, thank you! We review every request and will reply {date} to {mail}.',
   js_c_fail: 'Sending failed. Please try again in a moment or email us at contact@volley83.fr.',
@@ -371,6 +372,7 @@ it: {
   js_i_st_ok: 'Iscritta · in attesa del pagamento', js_i_st_wait: 'Lista d\'attesa', js_i_ok_h: '✓ Iscrizione ricevuta, grazie!', js_i_team_n: 'squadra {n}',
   js_i_ok_pay: 'Per confermare l\'iscrizione, pagate la quota: <b>{prix} per squadra</b>, cioè <b>{total}</b>.', js_i_pay: '💳 Pagare la quota online ↗',
   js_i_ok_wait: 'Le squadre in lista d\'attesa non devono ancora pagare: vi contatteremo appena si libera un posto.', js_i_ok_mail: 'Per qualsiasi domanda: contact@volley83.fr', js_i_again: 'Iscrivere un altro club',
+  le_h: 'Squadre iscritte', le_lead: 'Le squadre sono elencate nell\'ordine di conferma dell\'iscrizione (al ricevimento del pagamento). Le iscrizioni in attesa di pagamento entrano nella lista man mano: una squadra che tarda a pagare può essere superata.', le_ok: '✓ Confermata', le_att: 'In attesa', le_list: 'Lista d\'attesa', le_sep_att: 'In attesa di conferma (pagamento)', le_sep_liste: 'Lista d\'attesa', le_limite: 'Limite di {n} posti', le_count: '{v} confermate · {a} in attesa · {p} posti', le_vide: 'Ancora nessuna squadra.',
   js_c_sending: 'Invio in corso…', js_c_submit: 'Invia la candidatura',
   js_c_ok: '✓ Candidatura ricevuta, grazie! Esaminiamo tutte le richieste e risponderemo {date} all\'indirizzo {mail}.',
   js_c_fail: 'L\'invio non è riuscito. Riprovate tra poco o scriveteci a contact@volley83.fr.',
@@ -544,6 +546,7 @@ es: {
   js_i_st_ok: 'Inscrito · pendiente de pago', js_i_st_wait: 'Lista de espera', js_i_ok_h: '✓ ¡Inscripción recibida, gracias!', js_i_team_n: 'equipo {n}',
   js_i_ok_pay: 'Para confirmar la inscripción, paguen la cuota: <b>{prix} por equipo</b>, es decir <b>{total}</b>.', js_i_pay: '💳 Pagar la cuota en línea ↗',
   js_i_ok_wait: 'Los equipos en lista de espera no deben pagar todavía: les contactaremos en cuanto quede una plaza libre.', js_i_ok_mail: 'Cualquier pregunta: contact@volley83.fr', js_i_again: 'Inscribir otro club',
+  le_h: 'Equipos inscritos', le_lead: 'Los equipos aparecen en el orden de validación de su inscripción (al recibir el pago). Las inscripciones pendientes de pago se incorporan a la lista a medida que se validan: un equipo que tarde en pagar puede ser adelantado.', le_ok: '✓ Validado', le_att: 'Pendiente', le_list: 'Lista de espera', le_sep_att: 'Pendientes de validación (pago)', le_sep_liste: 'Lista de espera', le_limite: 'Límite de {n} plazas', le_count: '{v} validado(s) · {a} pendiente(s) · {p} plazas', le_vide: 'Todavía no hay equipos.',
   js_c_sending: 'Enviando…', js_c_submit: 'Enviar la candidatura',
   js_c_ok: '✓ ¡Candidatura recibida, gracias! Estudiamos todas las solicitudes y responderemos {date} a la dirección {mail}.',
   js_c_fail: 'El envío no ha funcionado. Vuelvan a intentarlo en un momento o escríbannos a contact@volley83.fr.',
@@ -717,6 +720,7 @@ pt: {
   js_i_st_ok: 'Inscrita · a aguardar pagamento', js_i_st_wait: 'Lista de espera', js_i_ok_h: '✓ Inscrição recebida, obrigado!', js_i_team_n: 'equipa {n}',
   js_i_ok_pay: 'Para confirmar a inscrição, paguem a taxa: <b>{prix} por equipa</b>, ou seja <b>{total}</b>.', js_i_pay: '💳 Pagar a taxa online ↗',
   js_i_ok_wait: 'As equipas em lista de espera ainda não devem pagar: entraremos em contacto assim que houver uma vaga.', js_i_ok_mail: 'Qualquer questão: contact@volley83.fr', js_i_again: 'Inscrever outro clube',
+  le_h: 'Equipas inscritas', le_lead: 'As equipas aparecem pela ordem de validação da inscrição (após receção do pagamento). As inscrições a aguardar pagamento entram na lista à medida que são validadas: uma equipa que demore a pagar pode ser ultrapassada.', le_ok: '✓ Validada', le_att: 'Pendente', le_list: 'Lista de espera', le_sep_att: 'A aguardar validação (pagamento)', le_sep_liste: 'Lista de espera', le_limite: 'Limite de {n} vagas', le_count: '{v} validada(s) · {a} pendente(s) · {p} vagas', le_vide: 'Ainda nenhuma equipa.',
   js_c_sending: 'A enviar…', js_c_submit: 'Enviar a candidatura',
   js_c_ok: '✓ Candidatura recebida, obrigado! Analisamos todos os pedidos e responderemos {date} para o endereço {mail}.',
   js_c_fail: 'O envio falhou. Tentem novamente dentro de momentos ou escrevam-nos para contact@volley83.fr.',
@@ -809,4 +813,5 @@ function setLang(code) {
   if (typeof gformMounted !== 'undefined') gformMounted = '';
   if (typeof applyConfig === 'function') applyConfig();
   if (typeof applyMode === 'function') applyMode();
+  if (typeof renderListeEquipes === 'function') renderListeEquipes();
 }
