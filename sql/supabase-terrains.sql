@@ -68,3 +68,23 @@ begin
   on conflict (key) do update set value = excluded.value;
 end $$;
 grant execute on function tip_set_orga_pwd(text, text) to anon;
+
+-- Changer un match de terrain depuis l'accès organisateur (ou admin).
+-- d = { "t": numéro du terrain, "avant": clé du match devant lequel le placer ou null } ; d = null : remettre à sa place.
+create or replace function tip_set_deplacement(pwd text, sess text, k text, d jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare cur jsonb;
+begin
+  if not tip_orga_ok(pwd) then raise exception 'Accès refusé'; end if;
+  cur := coalesce((select value from site_settings where key = 'deplacements'), '{}'::jsonb);
+  if jsonb_typeof(cur) <> 'object' then cur := '{}'::jsonb; end if;
+  if d is null or d = 'null'::jsonb then
+    cur := jsonb_set(cur, array[sess], coalesce(cur->sess, '{}'::jsonb) - k);
+  else
+    cur := jsonb_set(cur, array[sess], coalesce(cur->sess, '{}'::jsonb) || jsonb_build_object(k, d));
+  end if;
+  insert into site_settings (key, value, updated_at) values ('deplacements', cur, now())
+  on conflict (key) do update set value = excluded.value, updated_at = now();
+  return cur;
+end $$;
+grant execute on function tip_set_deplacement(text, text, text, jsonb) to anon;

@@ -70,6 +70,9 @@ begin
      or coalesce(p->>'club_mail','') !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
     raise exception 'Formulaire incomplet';
   end if;
+  if coalesce((select value #>> '{}' from site_settings where key = 'inscriptions_clubs'), 'auto') = 'fermees' then
+    raise exception 'INSCRIPTIONS_FERMEES';
+  end if;
   if (select count(*) from tip_equipes where created_at > now() - interval '1 hour') >= 60 then
     raise exception 'Trop d''inscriptions en peu de temps, réessayez dans un moment';
   end if;
@@ -179,3 +182,31 @@ language sql security definer set search_path = public as $$
   order by e.genre, 8, 9;
 $$;
 grant execute on function tip_liste_publique(int) to anon;
+
+-- Faire monter la liste d'attente quand des places se libèrent (accès complet).
+-- Ordre : les 1res équipes d'un club d'abord, puis les 2es équipes (qui ne montent qu'à partir
+-- de la date de fin de la règle « 1 équipe par club »), chacune dans l'ordre d'inscription.
+create or replace function tip_promouvoir(pwd text, ed int)
+returns setof tip_equipes
+language plpgsql security definer set search_path = public as $$
+declare
+  places jsonb := coalesce((select value from site_settings where key = 'insc_places'), '{"f":40,"m":40}');
+  lim date := coalesce((select (value #>> '{}')::date from site_settings where key = 'insc_limite_2e'), date '2027-02-15');
+  g text; nxt tip_equipes;
+begin
+  if not check_admin(pwd) then raise exception 'Accès refusé'; end if;
+  foreach g in array array['f','m'] loop
+    loop
+      exit when (select count(*) from tip_equipes where edition = ed and genre = g and statut = 'Inscrite') >= coalesce((places->>g)::int, 40);
+      select * into nxt from tip_equipes
+        where edition = ed and genre = g and statut = 'Liste d''attente' and (numero = 1 or current_date >= lim)
+        order by (numero > 1), created_at, id limit 1;
+      exit when nxt.id is null;
+      update tip_equipes set statut = 'Inscrite' where id = nxt.id;
+      nxt.statut := 'Inscrite';
+      return next nxt;
+      nxt := null;
+    end loop;
+  end loop;
+end $$;
+grant execute on function tip_promouvoir(text, int) to anon;

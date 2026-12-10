@@ -25,7 +25,7 @@ En ligne : https://volley83.github.io/tip/
 - **4 états par match** : joué (vert : score saisi ou « Fini »), en cours (vert clair, clignotant), prochaine rencontre · préparez-vous (cadre doré), à venir (gris).
 - **Accès organisateur** : mot de passe dédié (Admin › Site), qui ne donne accès qu'aux boutons ▶ Lancer / ✓ Fini / ↺ de l'onglet Terrains. La salle choisie est mémorisée sur l'appareil. États dans la table `tip_terrain_etat` (lecture publique, rafraîchie toutes les 15 s).
 - Script à lancer une fois : `sql/supabase-terrains.sql`.
-- **Changer un match de terrain** (accès complet) : bouton « ⇄ terrain » sur chaque match (choix du terrain, même dans un autre gymnase, et de la place), ou glisser-déposer sur ordinateur. Enregistré dans le réglage `deplacements` (site_settings), visible par tous en 15 s. En mode aperçu, rien n'est enregistré.
+- **Changer un match de terrain** (accès complet ou organisateur, avec confirmation pour l'organisateur ; fonction `tip_set_deplacement`) : bouton « ⇄ terrain » sur chaque match (choix du terrain, même dans un autre gymnase, et de la place), ou glisser-déposer sur ordinateur. Enregistré dans le réglage `deplacements` (site_settings), visible par tous en 15 s. En mode aperçu, rien n'est enregistré.
 
 ## À faire pour le TIP 2027
 

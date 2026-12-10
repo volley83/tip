@@ -518,6 +518,9 @@
   .le-sep { padding: 6px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); background: rgba(255,255,255,.03); border-top: 1px solid var(--border); }
   .le-sep.limite { color: #f87171; background: rgba(239,68,68,.08); border-top: 2px dashed rgba(239,68,68,.6); }
   .le-vide { padding: 14px 16px; color: var(--text-muted); font-size: 13px; }
+  .insc-etat { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: 600; }
+  .promo-box { background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.45); border-radius: 8px; padding: 10px 12px; font-size: 13px; display: flex; flex-direction: column; gap: 8px; }
+  .promo-box .pm-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .insc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .insc-stats .is-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
   .insc-stats .is-t { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
@@ -644,11 +647,14 @@
 
         <!-- ===== PANNEAU INSCRIPTIONS DES CLUBS ===== -->
         <div class="admin-pane" id="pane-insc">
+          <div class="insc-etat" id="insc-etat"></div>
           <div class="insc-stats" id="insc-stats"></div>
+          <div class="promo-box" id="promo-box" hidden></div>
           <div class="admin-row-btns" style="flex-wrap:wrap">
             <button class="btn-sm" onclick="loadEquipes()">↻ Actualiser</button>
             <button class="btn-sm green" onclick="exportEquipes()">⬇ Exporter pour Excel</button>
             <button class="btn-sm" onclick="copyMails()">📋 Copier les mails</button>
+            <button class="btn-sm" onclick="promouvoir(true)" title="Si des places sont libres, les équipes de la liste d'attente passent inscrites, dans l'ordre">⬆ Faire monter la liste d'attente</button>
           </div>
           <div class="form-row">
             <div class="form-group"><label>Tableau</label><select id="eq-filtre-g" onchange="renderEquipes()"><option value="">Tous</option><option value="f">Féminin</option><option value="m">Masculin</option></select></div>
@@ -1815,17 +1821,25 @@ function sessionsAvecDeplacements(key) {
   });
   return sess;
 }
-function peutDeplacer() { return adminLoggedIn && ADMIN_ROLE === 'full'; }
-async function deplacer(k, t, avant) {
+function peutDeplacer() { return adminLoggedIn && (ADMIN_ROLE === 'full' || ADMIN_ROLE === 'orga'); }
+async function deplacer(k, t, avant, dejaConfirme) {
+  // accès organisateur : confirmation avant chaque déplacement (petite sécurité)
+  if (ADMIN_ROLE === 'orga' && !dejaConfirme && APERCU == null) {
+    const txt = t == null ? 'Confirmez-vous la remise de ce match à sa place d\'origine ?' : 'Confirmez-vous le déplacement du match sur le terrain n° ' + t + ' ?';
+    if (!confirm(txt)) { renderTerrains(); return; }
+  }
   const dep = JSON.parse(JSON.stringify(SETTINGS.deplacements || {}));
   const sk = TERR_SESSION;
   dep[sk] = dep[sk] || {};
-  if (t == null) delete dep[sk][k]; else dep[sk][k] = { t, avant: avant || null };
+  const d = t == null ? null : { t, avant: avant || null };
+  if (d) dep[sk][k] = d; else delete dep[sk][k];
   if (APERCU != null) { SETTINGS.deplacements = dep; renderTerrains(); return; }   // aperçu : rien n'est enregistré
   try {
-    await sbRpc('set_setting', { pwd: ADMIN_PWD, k: 'deplacements', v: dep });
-    SETTINGS.deplacements = dep; renderTerrains();
-  } catch(e) { alert('Déplacement non enregistré : ' + e.message); }
+    if (ADMIN_ROLE === 'full') await sbRpc('set_setting', { pwd: ADMIN_PWD, k: 'deplacements', v: dep });
+    else SETTINGS.deplacements = await sbRpc('tip_set_deplacement', { pwd: ADMIN_PWD, sess: sk, k, d }) || dep;
+    if (ADMIN_ROLE === 'full') SETTINGS.deplacements = dep;
+    renderTerrains();
+  } catch(e) { alert('Déplacement non enregistré : ' + e.message + (/tip_set_deplacement/.test(e.message) ? ' (le script SQL des terrains doit être relancé dans Supabase)' : '')); renderTerrains(); }
 }
 function ouvrirDeplacement(k) {
   const sess = sessionsAvecDeplacements(TERR_SESSION);
@@ -2886,7 +2900,7 @@ function showAdminPane(name) {
   document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t.dataset.pane === name));
   document.querySelectorAll('.admin-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + name));
   if (name === 'cand') loadCandidatures();
-  if (name === 'insc') loadEquipes();
+  if (name === 'insc') { loadEquipes(); renderInscEtat(); }
   if (name === 'arch') fillAdminSettings();
   if (name === 'scores') updateTourOptions();
 }
@@ -2967,6 +2981,7 @@ async function submitInscription(ev) {
     showInscDone(p, res || []);
   } catch(e) {
     console.error(e);
+    if (/INSCRIPTIONS_FERMEES/.test(e.message)) { showMsg('insc-form-msg', t('js_i_closed', 'Les inscriptions sont closes. Pour toute demande, écrivez-nous à contact@volley83.fr.'), false); return; }
     if (/SELECTION_NON_VALIDEE/.test(e.message)) { showMsg('insc-form-msg', t('js_i_sel_ko', 'Inscription refusée : aucune candidature acceptée ne correspond à ce mail. Seules les sélections et regroupements validés par le Comité peuvent s\'inscrire. Vérifiez le mail utilisé pour la candidature, ou inscrivez une équipe de club.'), false); $('i-candmail').classList.add('invalid'); return; }
     if (/SELECTION_TROP_EQUIPES/.test(e.message)) { showMsg('insc-form-msg', t('js_i_sel_trop', 'Le nombre d\'équipes dépasse celui de votre candidature acceptée. Pour en ajouter, écrivez-nous à contact@volley83.fr.'), false); return; }
     showMsg('insc-form-msg', t('js_i_fail', 'L\'envoi n\'a pas fonctionné. Réessayez dans un instant ou écrivez-nous à contact@volley83.fr.'), false);
@@ -2984,7 +2999,7 @@ function showInscDone(p, res) {
     ${res.map(r => `<div class="eq-line"><span>${esc(lib(r.genre))} · ${esc(t('js_i_team_n', 'équipe {n}', { n: r.numero }))}</span><span class="eq-st${r.statut === 'Inscrite' ? '' : ' wait'}">${esc(stLib(r.statut))}</span></div>`).join('')}
     ${inscrites ? `<p style="margin:0;line-height:1.5">${t('js_i_ok_pay', 'Pour valider l\'inscription, réglez l\'engagement : <b>{prix} par équipe</b>, soit <b>{total}</b>.', { prix: esc(LANG === 'en' ? '€' + TIP.prix : TIP.prix + ' €'), total: esc(LANG === 'en' ? '€' + TIP.prix * inscrites : TIP.prix * inscrites + ' €') })}</p>
       <a class="btn-cta primary" href="${esc(TIP.paiementUrl)}" target="_blank" rel="noopener" style="align-self:flex-start">${esc(t('js_i_pay', '💳 Payer l\'engagement en ligne ↗'))}</a>` : ''}
-    ${attente ? `<p style="margin:0;line-height:1.5;color:var(--text-muted)">${esc(t('js_i_ok_wait', 'Les équipes sur liste d\'attente ne doivent pas encore payer : nous vous contacterons dès qu\'une place se libère.'))}</p>` : ''}
+    ${attente ? `<p class="i-wait" style="margin:0">⏳ ${esc(t('js_i_ok_wait', 'Les équipes sur liste d\'attente ne doivent pas payer maintenant : si une place se libère, nous vous enverrons le lien de paiement.'))}</p>` : ''}
     <p style="margin:0;color:var(--text-muted);font-size:13px">${esc(t('js_i_ok_mail', 'Pour toute question : contact@volley83.fr'))}</p>
     <button class="btn-sm" style="align-self:flex-start" onclick="newInscription()">${esc(t('js_i_again', 'Inscrire un autre club'))}</button>`;
   form.hidden = true; box.hidden = false;
@@ -3012,7 +3027,9 @@ function renderListeEquipes() {
   const html = [['m', t('js_i_tab_m', 'Tournoi masculin')], ['f', t('js_i_tab_f', 'Tournoi féminin')]].map(([g, lib]) => {
     const eq = LISTE_EQ.filter(e => e.genre === g);
     const par = st => eq.filter(e => e.statut === st).sort((a, b) => new Date(a.ordre) - new Date(b.ordre));
-    const val = par('validee'), att = par('attente'), liste = par('liste');
+    const val = par('validee'), att = par('attente');
+    // liste d'attente : 1res équipes d'un club d'abord, puis 2es équipes, dans l'ordre d'inscription
+    const liste = par('liste').sort((a, b) => (a.numero > 1) - (b.numero > 1) || new Date(a.ordre) - new Date(b.ordre));
     const places = parseInt(pl[g], 10) || 0;
     const nom = e => e.nom_equipe || (e.club + (e.nb_club > 1 ? ' ' + (ROM[e.numero] || e.numero) : ''));
     const lieu = e => [e.ville, e.pays && !/^france$/i.test(e.pays) ? e.pays : ''].filter(Boolean).join(' · ');
@@ -3114,7 +3131,9 @@ function renderEquipes() {
   if (!rows.length) { list.innerHTML = '<div class="admin-note">' + (EQUIPES.length ? 'Aucune équipe pour ce filtre.' : 'Aucune inscription pour le moment.') + '</div>'; return; }
   // rang dans la liste d'attente (par tableau, ordre d'arrivée)
   const rangAtt = {};
-  ['f', 'm'].forEach(g => EQUIPES.filter(e => e.genre === g && e.statut === 'Liste d\'attente').forEach((e, i) => rangAtt[e.id] = i + 1));
+  ['f', 'm'].forEach(g => EQUIPES.filter(e => e.genre === g && e.statut === 'Liste d\'attente')
+    .sort((a, b) => (a.numero > 1) - (b.numero > 1) || new Date(a.created_at) - new Date(b.created_at))
+    .forEach((e, i) => rangAtt[e.id] = i + 1));
   list.innerHTML = rows.map(e => `
     <div class="cand-item clickable${e.statut === 'Annulée' ? ' eq-annulee' : ''}" onclick="openEquipe(${e.id})">
       <div class="ci-top"><b>${esc(eqNom(e))}</b>
@@ -3178,6 +3197,7 @@ async function setEquipe(id, p) {
     if (e && p.statut && p.statut !== 'Inscrite' && e.paye === undefined) e.paye = false;
     renderEquipes(); loadListeEquipes();
     showMsg('eq-msg', '✓ Enregistré', true);
+    if (p.statut && p.statut !== 'Inscrite') await promouvoir(false);
   } catch(err) { showMsg('eq-msg', 'Échec : ' + err.message, false); renderEquipes(); }
 }
 async function saveEquipeDetail(id) {
@@ -3227,12 +3247,47 @@ async function resetEtats() {
   try { await sbRpc('tip_reset_etats', { pwd: ADMIN_PWD }); ETATS = {}; renderTerrains(); showMsg('site-msg', '✓ Tous les matchs sont « à venir ».', true); }
   catch(e) { showMsg('site-msg', 'Échec : ' + e.message, false); }
 }
+// ---- Clôture des inscriptions et montée de la liste d'attente ----
+function renderInscEtat() {
+  const el = document.getElementById('insc-etat'); if (!el) return;
+  const st = clubsInscriptionState();
+  const lib = st === 'open' ? '🟢 Inscriptions ouvertes' : st === 'closed' ? '🔒 Inscriptions clôturées' : '⏳ Inscriptions pas encore ouvertes (ouverture automatique le ' + new Date(TIP.ouvertureInscriptions + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ')';
+  el.innerHTML = `<span>${lib}</span>` + (st === 'closed'
+    ? `<button class="btn-sm green" onclick="clotureInsc(false)">🔓 Rouvrir les inscriptions</button>`
+    : `<button class="btn-sm red" onclick="clotureInsc(true)">🔒 Clôturer les inscriptions</button>`);
+}
+async function clotureInsc(fermer) {
+  if (fermer && !confirm('Clôturer les inscriptions ?\nLe formulaire disparaît du site et plus aucune équipe ne peut s\'inscrire, même en liste d\'attente.')) return;
+  await saveSetting('inscriptions_clubs', fermer ? 'fermees' : 'ouvertes');
+  renderInscEtat();
+}
+async function promouvoir(manuel) {
+  try {
+    const promus = await sbRpc('tip_promouvoir', { pwd: ADMIN_PWD, ed: TIP.edition }) || [];
+    if (promus.length) {
+      const box = document.getElementById('promo-box');
+      const mail = e => {
+        const nom = e.nom_equipe || (e.club + (e.numero > 1 ? ' ' + ['', 'I', 'II', 'III', 'IV'][e.numero] : ''));
+        const sujet = 'TIP ' + TIP.annee + ' – Une place s\'est libérée pour ' + nom;
+        const corps = 'Bonjour,\n\nBonne nouvelle : une place s\'est libérée au Tournoi International Poussins / Poussines ' + TIP.annee + ' (' + (e.genre === 'f' ? 'tournoi féminin' : 'tournoi masculin') + ') et votre équipe « ' + nom + ' » quitte la liste d\'attente.\n\nPour valider définitivement votre inscription, merci de régler l\'engagement (' + TIP.prix + ' €) en ligne :\n' + TIP.paiementUrl + '\n\nSportivement,\nLe Comité du Var de Volley-Ball';
+        return `mailto:${[e.ent_mail, e.club_mail].filter(Boolean).join(',')}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+      };
+      box.innerHTML = `<b>⬆ ${promus.length} équipe(s) sortie(s) de la liste d'attente</b> : elles sont maintenant inscrites. Envoie-leur le lien de paiement :` +
+        promus.map(e => `<div class="pm-row"><span>${e.genre === 'f' ? 'Féminin' : 'Masculin'} · ${esc(e.club)}${e.numero > 1 ? ' (équipe ' + e.numero + ')' : ''}</span><a class="btn-sm green" href="${mail(e)}" style="text-decoration:none">✉ Envoyer le lien de paiement</a></div>`).join('') +
+        `<button class="btn-sm" onclick="this.parentNode.hidden=true">Fermer</button>`;
+      box.hidden = false;
+      await loadEquipes(); loadListeEquipes(); loadPlaces();
+    } else if (manuel) showMsg('eq-msg', 'Aucune équipe ne peut monter : pas de place libre, ou seulement des 2es équipes avant le ' + new Date((SETTINGS.insc_limite_2e || '2027-02-15') + 'T12:00:00').toLocaleDateString('fr-FR') + '.', true);
+  } catch(e) { showMsg('eq-msg', 'Montée de la liste d\'attente impossible : ' + e.message + (/tip_promouvoir/.test(e.message) ? ' (relance le script SQL des inscriptions dans Supabase)' : ''), false); }
+}
 async function saveInscReglages() {
   const f = parseInt(document.getElementById('set-places-f').value, 10), m = parseInt(document.getElementById('set-places-m').value, 10);
   const d = document.getElementById('set-limite-2e').value;
   if (!(f >= 0) || !(m >= 0) || !d) { showMsg('site-msg', 'Indique les deux nombres de places et la date.', false); return; }
   await saveSetting('insc_places', { f, m });
   await saveSetting('insc_limite_2e', d);
+  await promouvoir(false);
+  if (document.getElementById('promo-box') && !document.getElementById('promo-box').hidden) showMsg('site-msg', '✓ Enregistré. Des équipes sont sorties de la liste d\'attente : voir l\'onglet Inscriptions.', true);
 }
 
 let CANDIDATURES = [];
@@ -3498,7 +3553,7 @@ async function init() {
   setInterval(async () => {
     if (APERCU != null) return;
     await loadEtats();
-    if (!adminLoggedIn) await loadSettings();   // matchs déplacés de terrain
+    await loadSettings();   // matchs déplacés de terrain (par l'admin ou un organisateur)
     if (document.getElementById('tab-terrains').classList.contains('active')) renderTerrains();
   }, 15000);
 
