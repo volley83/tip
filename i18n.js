@@ -35,7 +35,7 @@ en: {
   n_pres: '🏐 Overview', n_home: '🏆 Home', n_arch: '🏆 Roll of honour',
   n_terr: '🏟 Match order',
   n_t1m: 'Round 1 – Boys', n_t1f: 'Round 1 – Girls', n_t2m: 'Round 2 – Boys', n_t2f: 'Round 2 – Girls',
-  n_fm: '🏅 Finals – Boys', n_ff: '🏅 Finals – Girls', n_cl: 'Final ranking', n_search: '🔍 Team',
+  n_fm: '🏅 Finals – Boys', n_ff: '🏅 Finals – Girls', n_cl: 'Final ranking', n_search: '🧭 My team',
 
   p_place: '📍 <b>Hyères (Var, France)</b> · Golf-Hôtel and Costebelle sports halls',
   p_teams: '🏐 <b>40 girls\' teams</b> and <b>40 boys\' teams</b>',
@@ -209,7 +209,7 @@ it: {
   n_pres: '🏐 Presentazione', n_home: '🏆 Home', n_arch: '🏆 Albo d\'oro',
   n_terr: '🏟 Ordine delle partite',
   n_t1m: 'Fase 1 – Maschile', n_t1f: 'Fase 1 – Femminile', n_t2m: 'Fase 2 – Maschile', n_t2f: 'Fase 2 – Femminile',
-  n_fm: '🏅 Fase finale – Maschile', n_ff: '🏅 Fase finale – Femminile', n_cl: 'Classifica generale', n_search: '🔍 Squadra',
+  n_fm: '🏅 Fase finale – Maschile', n_ff: '🏅 Fase finale – Femminile', n_cl: 'Classifica generale', n_search: '🧭 La mia squadra',
 
   p_place: '📍 <b>Hyères (Var, Francia)</b> · Palestre Golf-Hôtel e Costebelle',
   p_teams: '🏐 <b>40 squadre femminili</b> e <b>40 squadre maschili</b>',
@@ -383,7 +383,7 @@ es: {
   n_pres: '🏐 Presentación', n_home: '🏆 Inicio', n_arch: '🏆 Palmarés',
   n_terr: '🏟 Orden de los partidos',
   n_t1m: 'Fase 1 – Masculino', n_t1f: 'Fase 1 – Femenino', n_t2m: 'Fase 2 – Masculino', n_t2f: 'Fase 2 – Femenino',
-  n_fm: '🏅 Fase final – Masculino', n_ff: '🏅 Fase final – Femenino', n_cl: 'Clasificación general', n_search: '🔍 Equipo',
+  n_fm: '🏅 Fase final – Masculino', n_ff: '🏅 Fase final – Femenino', n_cl: 'Clasificación general', n_search: '🧭 Mi equipo',
 
   p_place: '📍 <b>Hyères (Var, Francia)</b> · Pabellones Golf-Hôtel y Costebelle',
   p_teams: '🏐 <b>40 equipos femeninos</b> y <b>40 equipos masculinos</b>',
@@ -557,7 +557,7 @@ pt: {
   n_pres: '🏐 Apresentação', n_home: '🏆 Início', n_arch: '🏆 Palmarés',
   n_terr: '🏟 Ordem dos jogos',
   n_t1m: 'Fase 1 – Masculino', n_t1f: 'Fase 1 – Feminino', n_t2m: 'Fase 2 – Masculino', n_t2f: 'Fase 2 – Feminino',
-  n_fm: '🏅 Fase final – Masculino', n_ff: '🏅 Fase final – Feminino', n_cl: 'Classificação geral', n_search: '🔍 Equipa',
+  n_fm: '🏅 Fase final – Masculino', n_ff: '🏅 Fase final – Feminino', n_cl: 'Classificação geral', n_search: '🧭 A minha equipa',
 
   p_place: '📍 <b>Hyères (Var, França)</b> · Pavilhões Golf-Hôtel e Costebelle',
   p_teams: '🏐 <b>40 equipas femininas</b> e <b>40 equipas masculinas</b>',

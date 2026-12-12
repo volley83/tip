@@ -54,3 +54,4 @@ En ligne : https://volley83.github.io/tip/
   - 3 choix par vote : 1er = **5 points**, 2e = **3 points**, 3e = **1 point**. Une équipe **peut** voter pour ses propres joueurs.
   - Fichier résultat : classement des enfants par points, par tableau ; les **3 premiers** forment l'équipe de rêve.
 - [ ] **Avis des délégations** : questionnaire de satisfaction après le tournoi.
+- **Mon équipe · mon parcours** (onglet « 🧭 Mon équipe ») : l'équipe choisie (mémorisée sur le téléphone) voit sa poule, son bilan et son classement, puis où elle joue ensuite (« selon ton classement » tant que la phase n'est pas finie), le gymnase et un gros « MÊME GYMNASE / CHANGEMENT DE GYMNASE », en phase finale « si victoire / si défaite », et son prochain match (terrain, nombre de matchs avant). Tout est calculé depuis `STRUCT` et les déplacements de matchs.

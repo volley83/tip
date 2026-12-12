@@ -419,6 +419,25 @@
   .terr-drop { border: 1px dashed var(--border); border-radius: 8px; padding: 10px; text-align: center; font-size: 11px; color: var(--text-muted); }
   .terr-drop.drop-ok { border-color: #c4b5fd; color: #c4b5fd; background: rgba(196,181,253,.08); }
   @media (hover: none) { .terr-drop { display: none; } }
+  .parcours-select { width: 100%; max-width: 520px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font: inherit; font-size: 16px; margin-bottom: 16px; }
+  .pc-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; max-width: 760px; }
+  .pc-head { padding: 14px 18px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .pc-head.m { background: rgba(37,99,235,.18); border-bottom: 3px solid #2563eb; } .pc-head.f { background: rgba(219,39,119,.15); border-bottom: 3px solid #db2777; }
+  .pc-head b { font-size: 20px; color: #fff; }
+  .pc-step { padding: 14px 18px; border-top: 1px solid var(--border); }
+  .pc-step h4 { margin: 0 0 6px; font-family: 'Barlow Condensed',sans-serif; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
+  .pc-step .big { font-size: 17px; color: #fff; font-weight: 700; }
+  .pc-step .sub { color: var(--text-muted); font-size: 13.5px; margin-top: 3px; line-height: 1.5; }
+  .pc-gym { display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 15px; letter-spacing: .5px; text-transform: uppercase; }
+  .pc-gym.same { background: rgba(34,197,94,.15); color: #4ade80; border: 1px solid rgba(34,197,94,.5); }
+  .pc-gym.change { background: rgba(239,68,68,.15); color: #fca5a5; border: 2px solid #ef4444; font-size: 17px; }
+  .pc-arrow { text-align: center; color: var(--text-muted); font-size: 18px; padding: 2px 0; border-top: 1px solid var(--border); }
+  .pc-si { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin-top: 8px; font-size: 14px; align-items: start; }
+  .pc-si .k { font-weight: 700; color: #fff; white-space: nowrap; }
+  .pc-si .v small { color: var(--text-muted); }
+  .pc-next { background: rgba(251,191,36,.08); border-top: 2px solid var(--gold); }
+  .pc-tag { display: inline-block; white-space: nowrap; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; margin: 3px 0 0 6px; vertical-align: 1px; }
+  .pc-tag.same { background: rgba(34,197,94,.15); color: #4ade80; } .pc-tag.change { background: rgba(239,68,68,.2); color: #fca5a5; }
   .terr-filtres { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .terr-genre { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   .terr-genre button { background: var(--surface); color: var(--text-muted); border: 0; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; }
@@ -569,7 +588,7 @@
     <button class="tab-btn masc" data-i18n="n_fm" data-tab="finales-m" data-mode="tournoi" onclick="showTab('finales-m',this)">🏅 Phase Finale - Masculin</button>
     <button class="tab-btn fem" data-i18n="n_ff" data-tab="finales-f" data-mode="tournoi" onclick="showTab('finales-f',this)">🏅 Phase Finale - Féminin</button>
     <button class="tab-btn" data-i18n="n_cl" data-tab="classement" data-mode="tournoi" onclick="showTab('classement',this)">Classement Général</button>
-    <button class="tab-btn" data-i18n="n_search" data-tab="search" data-mode="tournoi" onclick="showTab('search',this)">🔍 Équipe</button>
+    <button class="tab-btn" data-i18n="n_search" data-tab="search" data-mode="tournoi" onclick="showTab('search',this)">🧭 Mon équipe</button>
     <!-- Toujours visible -->
     <button class="tab-btn" data-i18n="n_arch" data-tab="archives" data-mode="toujours" onclick="showTab('archives',this)">🏆 Palmarès</button>
   </div>
@@ -1231,10 +1250,13 @@
   </div>
 
   <div id="tab-search" class="tab-panel">
-    <div class="section-header"><h2>Rechercher une Équipe</h2><div class="section-line"></div></div>
-    <div class="search-bar">
+    <div class="section-header"><h2>Mon équipe · mon parcours</h2><div class="section-line"></div></div>
+    <p class="pub-lead" style="margin-top:0">Choisis ton équipe : le site t'indique ta poule, ton classement, où tu joues ensuite et si tu dois <b>changer de gymnase</b>.</p>
+    <select id="parcours-team" class="parcours-select" onchange="renderParcours()" aria-label="Choisir une équipe"></select>
+    <div id="parcours"></div>
+    <div class="search-bar" style="margin-top:22px">
       <span>🔍</span>
-      <input type="text" id="team-search" placeholder="Tapez le nom d'une équipe..." oninput="searchTeam(this.value)">
+      <input type="text" id="team-search" placeholder="Ou tapez le nom d'une équipe..." oninput="searchTeam(this.value)">
     </div>
     <div id="search-results"></div>
   </div>
@@ -1510,6 +1532,7 @@ let DATA = freshData();
 
 // ======================== NAVIGATION ========================
 function showTab(name, btn) {
+  if (name === 'search') setTimeout(renderParcours, 0);
   const panel = document.getElementById('tab-'+name);
   if (!panel) return;
   btn = btn || document.querySelector('.tab-btn[data-tab="'+name+'"]');
@@ -1669,7 +1692,7 @@ async function swapB3(g, i) {
     await sbRpc('set_setting', { pwd: ADMIN_PWD, k: 'departage_b3', v });
     SETTINGS.departage_b3 = v;
     DATA = freshData(); applyScores(DATA, await loadScoresFromDB());
-    renderAllPools(); renderFinales(); renderClassement(); renderTerrains();
+    renderAllPools(); renderFinales(); renderClassement(); renderTerrains(); renderParcours();
   } catch(e) { alert('Échec : ' + e.message); }
 }
 
@@ -2054,7 +2077,7 @@ function apercuApplique() {
   const suivant = apercuCreneaux()[APERCU];
   if (suivant) suivant.slots.forEach(sl => { const x = terrMatch(sl); if (x && !isPH(x.m.team1) && !isPH(x.m.team2)) APERCU_ETATS[slotKey(sl)] = 'en_cours'; });
   TERR_SESSION = null;
-  renderAllPools(); renderClassement(); renderFinales(); renderT3(); renderTerrains();
+  renderAllPools(); renderClassement(); renderFinales(); renderT3(); renderTerrains(); renderParcours();
   apercuMaj();
 }
 let DEP_REEL = null;   // déplacements réels, mis de côté pendant l'aperçu
@@ -2069,8 +2092,145 @@ async function apercuStop() {
   if (DEP_REEL !== null) { SETTINGS.deplacements = DEP_REEL; DEP_REEL = null; }
   DATA = freshData(); applyScores(DATA, await loadScoresFromDB());
   TERR_SESSION = null;
-  renderAllPools(); renderClassement(); renderFinales(); renderT3(); renderTerrains();
+  renderAllPools(); renderClassement(); renderFinales(); renderT3(); renderTerrains(); renderParcours();
   apercuMaj();
+}
+
+
+// ======================== MON ÉQUIPE · MON PARCOURS ========================
+// Où joue l'équipe à chaque phase, d'après les feuilles par terrain, et si elle change de gymnase.
+function salleDuSlot(test) {
+  for (const key of ['t1', 't2', 'fin', 'fin2']) {
+    for (const se of sessionsAvecDeplacements(key)) for (const t of se.terrains) {
+      const rows = t.rows.filter(r => !r.label);
+      const i = rows.findIndex(test);
+      if (i >= 0) return { salle: se.salle, terrain: t.num, rang: i + 1, session: key };
+    }
+  }
+  return null;
+}
+function sallePoule(g, tour, p) { const x = salleDuSlot(r => !r.n && r.g === g && r.t === tour && r.p === p); return x && x.salle; }
+function salleMatchFinale(g, n) { return salleDuSlot(r => r.n === n && r.g === g); }
+function gymTag(avant, apres, gros) {
+  if (!avant || !apres) return '';
+  const same = avant === apres;
+  return gros ? `<div class="pc-gym ${same ? 'same' : 'change'}">${same ? '✓ Même gymnase' : '⚠️ Changement de gymnase → ' + esc(apres)}</div>`
+              : `<span class="pc-tag ${same ? 'same' : 'change'}">${same ? 'même gymnase' : 'changement de gymnase'}</span>`;
+}
+function parcoursOptions() {
+  const sel = document.getElementById('parcours-team'); if (!sel) return;
+  const cur = sel.value, coll = new Intl.Collator('fr');
+  const grp = (g, gk, lib) => {
+    const eq = new Set(); DATA[gk].t1_pools.forEach(p => (p.slots || p.standings.map(x => x.team)).forEach(t => { if (t && !isPH(t)) eq.add(t); }));
+    return eq.size ? `<optgroup label="${lib}">${[...eq].sort(coll.compare).map(t => `<option value="${g}|${esc(t)}">${esc(t)}</option>`).join('')}</optgroup>` : '';
+  };
+  const html = '<option value="">— Choisis ton équipe —</option>' + grp('m', 'masculine', 'Masculin') + grp('f', 'feminine', 'Féminin');
+  if (sel.dataset.h !== html) { sel.innerHTML = html; sel.dataset.h = html; }
+  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+  else { try { const m = localStorage.getItem('tip_mon_equipe'); if (m && [...sel.options].some(o => o.value === m)) sel.value = m; } catch(e) {} }
+}
+function renderParcours() {
+  parcoursOptions();
+  const box = document.getElementById('parcours'); if (!box) return;
+  const v = document.getElementById('parcours-team').value;
+  try { if (v) localStorage.setItem('tip_mon_equipe', v); } catch(e) {}
+  if (!v || typeof STRUCT === 'undefined') { box.innerHTML = ''; return; }
+  const [g, team] = v.split(/\|(.*)/s);
+  const gk = g === 'm' ? 'masculine' : 'feminine', st = STRUCT[g];
+  const fin = g === 'm' ? DATA.final_m : DATA.final_f;
+  const rangLib2 = r => r === 1 ? '1er' : r + 'e';
+  const bilan = s => `${s.wins} victoire${s.wins > 1 ? 's' : ''}, ${s.losses} défaite${s.losses > 1 ? 's' : ''} · ${s.pts} pts`;
+  let html = `<div class="pc-card"><div class="pc-head ${g}"><b>${esc(team)}</b><span class="tm-g ${g}" style="font-size:12px;padding:3px 10px;border-radius:6px;color:#fff;font-weight:800;background:${g === 'm' ? '#2563eb' : '#db2777'}">${g === 'm' ? 'MASCULIN' : 'FÉMININ'}</span></div>`;
+
+  // ---- 1re phase
+  const p1 = DATA[gk].t1_pools.findIndex(p => (p.slots || []).includes(team) || p.standings.some(x => x.team === team));
+  if (p1 < 0) { box.innerHTML = html + '<div class="pc-step">Équipe introuvable dans les poules.</div></div>'; return; }
+  const pool1 = DATA[gk].t1_pools[p1], s1 = pool1.standings.find(x => x.team === team), fini1 = poolComplete(pool1);
+  const gym1 = sallePoule(g, 't1', p1);
+  const joues1 = pool1.matches.filter(m => m.winner && (m.team1 === team || m.team2 === team)).length;
+  html += `<div class="pc-step"><h4>1re phase</h4><div class="big">Poule ${LETTRES[p1]} · ${esc(pool1.pool_name)}</div>
+    <div class="sub">📍 ${esc(gym1 || '—')}<br>${joues1 ? bilan(s1) + ' · ' + (fini1 ? `<b style="color:#fff">${rangLib2(s1.rank)} de la poule</b>` : `${rangLib2(s1.rank)} provisoire (${joues1}/3 matchs joués)`) : 'Pas encore de match joué'}</div></div>`;
+
+  // ---- 2e phase
+  const p2 = DATA[gk].t2_pools.findIndex(p => (p.slots || []).includes(team));
+  html += `<div class="pc-arrow">▼</div>`;
+  if (p2 >= 0) {
+    const pool2 = DATA[gk].t2_pools[p2], gym2 = sallePoule(g, 't2', p2), s2 = pool2.standings.find(x => x.team === team), fini2 = poolComplete(pool2);
+    const joues2 = pool2.matches.filter(m => m.winner && (m.team1 === team || m.team2 === team)).length;
+    const tableau = pool2.slots.length === 3 ? 'tableau principal' : 'tableau secondaire';
+    html += `<div class="pc-step"><h4>2e phase · ${tableau}</h4><div class="big">Poule ${LETTRES[p2]} · ${esc(pool2.pool_name)}</div>
+      <div class="sub">📍 ${esc(gym2 || '—')}${joues2 ? '<br>' + bilan(s2) + ' · ' + (fini2 ? `<b style="color:#fff">${rangLib2(s2.rank)} de la poule</b>` : rangLib2(s2.rank) + ' provisoire') : ''}</div>
+      ${gymTag(gym1, gym2, true)}</div>`;
+    // ---- phase finale
+    html += `<div class="pc-arrow">▼</div>`;
+    const ouFinale = r => { const n = Object.keys(st.fin).find(k => st.fin[k].some(x => x.p === p2 && x.r === r)); return n ? +n : null; };
+    const enFinale = fin.findIndex(m => m.team1 === team || m.team2 === team);
+    if (enFinale >= 0) {
+      html += parcoursFinale(g, team, fin, gym2);
+    } else {
+      html += `<div class="pc-step"><h4>Phase finale · selon ton classement en 2e phase</h4><div class="pc-si">${pool2.slots.map((_, i) => {
+        const n = ouFinale(i + 1), m = n && fin[n - 1], x = n && salleMatchFinale(g, n);
+        return `<span class="k">${rangLib2(i + 1)}</span><span class="v">${m ? esc(m.phase) + ' (match ' + n + ')' : '—'}${x ? `<br><small>📍 ${esc(x.salle)} · terrain ${x.terrain}</small>${gymTag(gym2, x.salle)}` : ''}</span>`;
+      }).join('')}</div></div>`;
+    }
+  } else {
+    // 2e phase pas encore connue : tableau « selon ton classement »
+    const dest = r => st.t2.map((d, i) => d.src.some(x => x.p === p1 && x.r === r) ? i : -1).filter(i => i >= 0);
+    const ligne = (lib, pools) => {
+      const gyms = [...new Set(pools.map(i => sallePoule(g, 't2', i)).filter(Boolean))];
+      const tag = gyms.length === 1 ? gymTag(gym1, gyms[0]) : '';
+      return `<span class="k">${lib}</span><span class="v">Poule ${pools.map(i => LETTRES[i]).join(', ')}${pools.length === 1 ? ' · ' + esc(DATA[gk].t2_pools[pools[0]].pool_name) : ''}<br><small>📍 ${esc(gyms.join(' ou ') || '—')}</small>${tag}</span>`;
+    };
+    const b3 = k => st.t2.map((d, i) => d.src.some(x => x.b3 === k) ? i : -1).filter(i => i >= 0);
+    const principal = [1, 2, 3, 4].flatMap(b3), secondaire = [5, 6, 7, 8, 9, 10].flatMap(b3);
+    html += `<div class="pc-step"><h4>2e phase · selon ton classement en 1re phase</h4><div class="pc-si">
+      ${ligne('1er', dest(1))}${ligne('2e', dest(2))}
+      ${ligne('3e', principal).replace('<span class="v">', '<span class="v"><small>si parmi les 4 meilleurs 3es : tableau principal</small><br>')}
+      ${ligne('', [...new Set(secondaire)]).replace('<span class="v">', '<span class="v"><small>sinon : tableau secondaire</small><br>')}
+      ${ligne('4e', dest(4))}</div></div>`;
+  }
+  // ---- prochain match
+  const prochain = prochainMatch(g, team);
+  if (prochain) html += `<div class="pc-step pc-next"><h4>⏭ Ton prochain match</h4><div class="big">${esc(prochain.adv)}</div>
+    <div class="sub">📍 ${esc(prochain.salle)} · <b style="color:#fff">terrain ${prochain.terrain}</b> · ${prochain.avant ? prochain.avant + ' match(s) avant le tien sur ce terrain' : 'c\'est le prochain sur ce terrain'}</div></div>`;
+  box.innerHTML = html + '</div>';
+}
+function parcoursFinale(g, team, fin, gymAvant) {
+  const rules = g === 'm' ? QUALIFICATION_RULES_M : QUALIFICATION_RULES_F;
+  let html = '', gymPrec = gymAvant;
+  fin.forEach((m, i) => {
+    if (m.team1 !== team && m.team2 !== team) return;
+    const n = i + 1, x = salleMatchFinale(g, n);
+    const adv = m.team1 === team ? m.team2 : m.team1;
+    const res = m.winner ? (m.winner === team ? `✅ gagné ${Math.max(m.score1, m.score2)}-${Math.min(m.score1, m.score2)}` : `❌ perdu ${Math.min(m.score1, m.score2)}-${Math.max(m.score1, m.score2)}`) : 'à jouer';
+    html += `<div class="pc-step"><h4>Phase finale · ${esc(m.phase)} (match ${n})</h4><div class="big">contre ${isPH(adv) ? '<span class="ph">' + esc(adv || 'à déterminer') + '</span>' : esc(adv)}</div>
+      <div class="sub">📍 ${x ? esc(x.salle) + ' · terrain ' + x.terrain : '—'} · ${res}</div>${gymTag(gymPrec, x && x.salle, true)}</div>`;
+    if (x) gymPrec = x.salle;
+    if (!m.winner) {
+      const r = rules && rules[i];
+      if (r) {
+        const suite = (o, lib) => { const arr = o.arr === 'final_m' ? 'm' : 'f'; const nn = o.idx + 1, mm = fin[o.idx], y = salleMatchFinale(arr, nn); return `<span class="k">${lib}</span><span class="v">${esc(mm ? mm.phase : '')} (match ${nn})<br><small>📍 ${y ? esc(y.salle) + ' · terrain ' + y.terrain : '—'}</small>${gymTag(gymPrec, y && y.salle)}</span>`; };
+        html += `<div class="pc-step"><h4>Ensuite</h4><div class="pc-si">${suite(r.winner, 'Si victoire')}${suite(r.loser, 'Si défaite')}</div></div>`;
+      }
+    } else html += `<div class="pc-arrow">▼</div>`;
+  });
+  return html;
+}
+function prochainMatch(g, team) {
+  for (const key of ['t1', 't2', 'fin', 'fin2']) {
+    for (const se of sessionsAvecDeplacements(key)) for (const t of se.terrains) {
+      const rows = t.rows.filter(r => !r.label);
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i]; if (r.g !== g) continue;
+        const x = terrMatch(r); if (!x || x.m.winner) continue;
+        if (x.m.team1 === team || x.m.team2 === team) {
+          const avant = rows.slice(0, i).filter(rr => { const y = terrMatch(rr); return y && !y.m.winner; }).length;
+          return { salle: se.salle, terrain: t.num, avant, adv: (x.m.team1 === team ? x.m.team2 : x.m.team1) ? 'contre ' + (x.m.team1 === team ? x.m.team2 : x.m.team1) : '' };
+        }
+      }
+    }
+  }
+  return null;
 }
 
 // ======================== CLASSEMENT ========================
@@ -3542,6 +3702,7 @@ async function init() {
   renderFinales();
   renderT3();
   renderTerrains();
+  renderParcours();
 
   // Setup admin form listeners
   document.getElementById('f-gender').addEventListener('change', updateTourOptions);
