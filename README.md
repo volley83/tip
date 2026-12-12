@@ -36,6 +36,7 @@ En ligne : https://volley83.github.io/tip/
 - [ ] Envoyer l'Excel 2027 après le tirage des poules, pour charger la structure du tournoi (`outils/build_struct.py`).
 - [ ] Archiver le classement 2026, puis vider les scores 2026.
 - [ ] Ajouter les anciens classements manquants dans le palmarès.
+- [ ] Juste avant le tournoi : refaire la vidéo de démonstration (téléphone + ordinateur) avec les équipes 2027 (`outils/film_demo.py`, mode aperçu, sous-titres ; la version 2026 sert pour les inscriptions).
 
 ### Nouvelles fonctionnalités à construire
 - [ ] **Fiche de composition des équipes**
